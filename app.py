@@ -11,13 +11,19 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ── CUSTOM FAVICON ───────────────────────────────────────────────────
-st.markdown(
-    "<link rel='icon' href='data:image/svg+xml,"
-    "<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22>"
-    "<text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>'>",
-    unsafe_allow_html=True,
-)
+# ── CUSTOM FAVICON via JS (st.markdown goes into body, not head) ─────
+st.markdown("""
+<script>
+(function(){
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">\U0001f9e0</text></svg>';
+  var href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  document.querySelectorAll("link[rel*='icon']").forEach(function(el){ el.remove(); });
+  var link = document.createElement('link');
+  link.rel = 'icon'; link.type = 'image/svg+xml'; link.href = href;
+  document.head.appendChild(link);
+})();
+</script>
+""", unsafe_allow_html=True)
 
 
 from utils.date_utils import now_date_str, now_time_str
@@ -573,9 +579,7 @@ _avail = [
 nav_col1, nav_col2, nav_col3 = st.columns([3, 2, 4], gap="small")
 
 with nav_col1:
-    _ask_fab_clicked = st.button(
-        "\U0001f9e0 Ask My Brain", key="_ask_brain_nav"
-    )
+    _ask_fab_clicked = st.button("Ask My Brain", key="_ask_brain_nav")
 
 with nav_col2:
     if _avail:
