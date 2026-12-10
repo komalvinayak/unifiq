@@ -241,206 +241,248 @@ else:
     st.session_state["splash_shown"] = True
 
 
-# ── LIGHT NOTION THEME ───────────────────────────────────────────────
+# ── FELY-INSPIRED AURORA THEME ───────────────────────────────────────
 st.markdown("""
 <style>
-/* ── Global ── */
-html, body, [data-testid="stAppViewContainer"],
-[data-testid="stMain"], .main {
-    background: #FFFFFF !important;
-    color: #1E1E2E !important;
-}
-/* Hide sidebar, Streamlit's header, status widget */
-[data-testid="stSidebar"],
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"],
-header[data-testid="stHeader"],
-[data-testid="stStatusWidget"],
-#MainMenu,
-footer { display: none !important; }
+/* ═══════════════════════════════════════════════════════════
+   AURORA THEME — Mufakkir
+   Warm gradient bg · Glassmorphism panels · Orange accent
+═══════════════════════════════════════════════════════════ */
 
-/* ── Remove top whitespace only, keep side padding ── */
+/* ── Aurora gradient background (fixed, so it doesn't scroll) ── */
+html, body {
+    background:
+        radial-gradient(ellipse at 8%  0%,  rgba(255,165,80, 0.65) 0%, transparent 48%),
+        radial-gradient(ellipse at 92% 5%,  rgba(255,210,90, 0.45) 0%, transparent 42%),
+        radial-gradient(ellipse at 2%  85%, rgba(130,175,255,0.38) 0%, transparent 50%),
+        radial-gradient(ellipse at 98% 90%, rgba(185,160,255,0.32) 0%, transparent 44%),
+        linear-gradient(170deg, #FFECD2 0%, #FCF3E4 32%, #EBF5FF 68%, #EAE6FF 100%)
+    !important;
+    background-attachment: fixed !important;
+    min-height: 100vh !important;
+}
+
+/* ── App wrappers: transparent so gradient shows through ── */
+[data-testid="stApp"],
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
+.main { background: transparent !important; color: #1E1E2E !important; }
+
+/* ── Hide chrome ── */
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"], header[data-testid="stHeader"],
+[data-testid="stStatusWidget"], #MainMenu, footer { display: none !important; }
+
+/* ── Remove top whitespace ── */
+[data-testid="stAppViewContainer"], [data-testid="stMain"],
 section.main { padding-top: 0 !important; margin-top: 0 !important; }
 
-/* Force full-width — remove sidebar DOM space */
+/* ── Force full-width ── */
 [data-testid="stSidebar"] { width: 0 !important; min-width: 0 !important; }
 [data-testid="stMain"], section.main {
-    margin-left: 0 !important;
-    max-width: 100% !important;
-    width: 100% !important;
+    margin-left: 0 !important; max-width: 100% !important; width: 100% !important;
 }
 
-/* Proper content padding — like a real website */
+/* ── Main glass panel ── */
 .block-container {
+    background: rgba(255, 255, 255, 0.52) !important;
+    backdrop-filter: blur(28px) saturate(1.8) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.8) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 24px 64px rgba(120,100,200,0.10), 0 0 0 1px rgba(255,255,255,0.40) !important;
     padding-top: 0 !important;
     padding-left: 2rem !important;
     padding-right: 2rem !important;
     max-width: 1400px !important;
+    margin-top: 16px !important;
+    margin-bottom: 24px !important;
 }
 
-/* ── Navbar: bleed full-width out of the padded container ── */
+/* ── Navbar: glass bar at top of panel ── */
 [data-testid="stMain"] [data-testid="stHorizontalBlock"]:first-of-type {
-    background: #FFFFFF;
-    border-bottom: 2px solid #E5E7EB;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 4px 20px rgba(255, 155, 80, 0.10) !important;
     padding: 10px 2rem !important;
-    margin-left: -2rem !important;
-    margin-right: -2rem !important;
-    margin-bottom: 16px !important;
+    margin-left: -2rem !important; margin-right: -2rem !important;
+    margin-bottom: 20px !important;
     width: calc(100% + 4rem) !important;
+    border-radius: 28px 28px 0 0 !important;
 }
-/* Align navbar columns vertically */
 [data-testid="stMain"] [data-testid="stHorizontalBlock"]:first-of-type > div {
-    display: flex;
-    align-items: center;
+    display: flex; align-items: center;
 }
+
+/* ── Nav components ── */
 .nav-brand {
-    font-size: 19px;
-    font-weight: 700;
-    color: #1E1E2E;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
+    font-size: 19px; font-weight: 800; color: #1E1E2E;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
 }
-.nav-tagline {
-    font-size: 12px;
-    color: #9CA3AF;
-    margin-left: 8px;
-    font-weight: 400;
-}
+.nav-tagline { font-size: 12px; color: #9CA3AF; margin-left: 8px; font-weight: 400; }
 .nav-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #4F46E5;
-    font-family: monospace;
-    white-space: nowrap;
-    justify-content: flex-end;
+    display: flex; align-items: center; gap: 6px; font-size: 13px;
+    color: #FF7043; font-family: monospace; white-space: nowrap; justify-content: flex-end;
 }
-/* Compact selectbox — ONLY inside the navbar (first horizontal block) */
 [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stSelectbox"] > div > div {
-    min-height: 34px !important;
-    font-size: 13px !important;
-    font-family: monospace !important;
-    color: #4F46E5 !important;
-    border-color: #C7D2FE !important;
-    background: #EEF2FF !important;
+    min-height: 34px !important; font-size: 13px !important;
+    font-family: monospace !important; color: #FF7043 !important;
+    border-color: rgba(255,112,67,0.30) !important;
+    background: rgba(255,112,67,0.08) !important;
+    border-radius: 12px !important;
 }
 
 /* ── Typography ── */
 h1,h2,h3,h4,h5,h6 { color: #1E1E2E !important; }
 p, label, .stMarkdown { color: #374151 !important; }
+.stCaption { color: #9CA3AF !important; }
 
 /* ── Buttons ── */
 .stButton > button {
-    border-radius: 8px !important;
-    font-weight: 500 !important;
-    border: 1px solid #E5E7EB !important;
-    background: #FFFFFF !important;
-    color: #1E1E2E !important;
-    transition: all 0.15s ease;
+    border-radius: 24px !important;
+    font-weight: 600 !important;
+    border: 1.5px solid rgba(255,255,255,0.80) !important;
+    background: rgba(255,255,255,0.72) !important;
+    color: #374151 !important;
+    backdrop-filter: blur(8px) !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07) !important;
+    transition: all 0.2s ease !important;
     white-space: nowrap !important;
 }
 .stButton > button[kind="primary"] {
-    background: #4F46E5 !important;
+    background: linear-gradient(135deg, #FF7043, #FF9A56) !important;
     color: #FFFFFF !important;
-    border-color: #4F46E5 !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 18px rgba(255,112,67,0.42) !important;
 }
 .stButton > button:hover {
-    border-color: #4F46E5 !important;
-    color: #4F46E5 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 22px rgba(255,112,67,0.22) !important;
+    border-color: rgba(255,112,67,0.42) !important;
+    color: #FF7043 !important;
 }
 .stButton > button[kind="primary"]:hover {
-    background: #4338CA !important;
+    background: linear-gradient(135deg, #E8623A, #FF8A45) !important;
     color: #FFFFFF !important;
+    box-shadow: 0 8px 26px rgba(255,112,67,0.55) !important;
 }
 
 /* ── Inputs ── */
 .stTextInput input, .stTextArea textarea,
-.stSelectbox > div > div {
-    background: #FFFFFF !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 8px !important;
+.stSelectbox > div > div, .stNumberInput input {
+    background: rgba(255,255,255,0.75) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(255,255,255,0.90) !important;
+    border-radius: 16px !important;
     color: #1E1E2E !important;
+    box-shadow: 0 2px 8px rgba(100,100,180,0.07) !important;
 }
 .stTextInput input:focus, .stTextArea textarea:focus {
-    border-color: #4F46E5 !important;
-    box-shadow: 0 0 0 3px rgba(79,70,229,0.1) !important;
+    border-color: rgba(255,112,67,0.60) !important;
+    box-shadow: 0 0 0 3px rgba(255,112,67,0.15) !important;
 }
 
-/* ── Tabs ── */
+/* ── Tabs: pill strip ── */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(255,255,255,0.52) !important;
+    backdrop-filter: blur(14px) !important;
+    border-radius: 20px !important;
+    padding: 5px 5px !important;
+    gap: 4px !important;
+    border: 1px solid rgba(255,255,255,0.78) !important;
+    box-shadow: 0 2px 10px rgba(100,100,180,0.07) !important;
+}
 .stTabs [data-baseweb="tab"] {
     color: #6B7280 !important;
-    font-weight: 500;
+    font-weight: 600 !important;
+    border-radius: 15px !important;
+    padding: 8px 18px !important;
+    border: none !important;
+    transition: all 0.2s !important;
 }
 .stTabs [aria-selected="true"] {
-    color: #4F46E5 !important;
-    border-bottom-color: #4F46E5 !important;
+    background: rgba(255,255,255,0.95) !important;
+    color: #FF7043 !important;
+    border-bottom: none !important;
+    box-shadow: 0 3px 14px rgba(255,112,67,0.22) !important;
 }
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] { display: none !important; }
 
 /* ── Metrics ── */
 [data-testid="stMetric"] {
-    background: #F8F9FA !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 10px !important;
-    padding: 12px !important;
+    background: rgba(255,255,255,0.68) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255,255,255,0.85) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 18px rgba(100,100,180,0.08) !important;
+    padding: 16px !important;
 }
-[data-testid="stMetricValue"] { color: #1E1E2E !important; }
+[data-testid="stMetricValue"] { color: #1E1E2E !important; font-weight: 800 !important; }
 [data-testid="stMetricLabel"] { color: #6B7280 !important; }
 
 /* ── Expanders ── */
+details {
+    background: rgba(255,255,255,0.55) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255,255,255,0.80) !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    margin: 4px 0 !important;
+}
 details summary {
-    color: #1E1E2E !important;
-    background: #F8F9FA !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 8px !important;
-    padding: 8px 12px !important;
+    color: #374151 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 10px 14px !important;
+    font-weight: 600 !important;
+    border-radius: 16px !important;
 }
 
-/* ── Divider ── */
-hr { border-color: #E5E7EB !important; }
+/* ── Info / Alert boxes ── */
+[data-testid="stAlert"] {
+    background: rgba(255,255,255,0.65) !important;
+    backdrop-filter: blur(10px) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255,255,255,0.80) !important;
+}
 
-/* ── Sidebar caption ── */
-.stSidebar .stCaption { color: #6B7280 !important; }
+/* ── Dividers ── */
+hr { border-color: rgba(200,185,230,0.35) !important; }
 
-/* ── Custom Mufakkir Spinner ── */
+/* ── Selectbox dropdown ── */
+[data-testid="stSelectbox"] [data-baseweb="popover"] {
+    background: rgba(255,255,255,0.90) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255,255,255,0.90) !important;
+    box-shadow: 0 12px 36px rgba(100,100,180,0.15) !important;
+}
+
+/* ── Mufakkir Spinner ── */
 div[data-testid="stSpinner"] {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px;
 }
 div[data-testid="stSpinner"] > div {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #4F46E5;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 16px; font-weight: 600; color: #FF7043;
 }
 div[data-testid="stSpinner"]::before {
-    content: "⚡🔥";
-    font-size: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: rgba(79, 70, 229, 0.08);
-    border: 3px solid rgba(79, 70, 229, 0.2);
+    content: "⚡🔥"; font-size: 48px;
+    display: flex; align-items: center; justify-content: center;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(255,112,67,0.08);
+    border: 3px solid rgba(255,112,67,0.25);
     animation: mufakkir-pulse 1.5s ease-in-out infinite;
     margin-bottom: 12px;
 }
 @keyframes mufakkir-pulse {
-    0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(79,70,229,0.3); }
-    50%  { transform: scale(1.08); box-shadow: 0 0 0 15px rgba(79,70,229,0); }
-    100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(79,70,229,0); }
+    0%   { transform: scale(1);    box-shadow: 0 0 0 0   rgba(255,112,67,0.30); }
+    50%  { transform: scale(1.08); box-shadow: 0 0 0 15px rgba(255,112,67,0);   }
+    100% { transform: scale(1);    box-shadow: 0 0 0 0   rgba(255,112,67,0);    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -476,10 +518,19 @@ a.qc-fab:hover, a.ask-fab:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(79,70,229,0.5);
 }
-a.qc-fab  { background: #4F46E5; color: #fff !important; }
-a.qc-fab:hover  { background: #4338CA !important; }
-a.ask-fab { background: #FFFFFF; color: #4F46E5 !important; border: 2px solid #4F46E5; }
-a.ask-fab:hover { background: #EEF2FF !important; }
+a.qc-fab {
+    background: linear-gradient(135deg, #FF7043, #FF9A56) !important;
+    color: #fff !important; border: none !important;
+    box-shadow: 0 4px 18px rgba(255,112,67,0.48) !important;
+}
+a.qc-fab:hover { background: linear-gradient(135deg, #E8623A, #FF8A45) !important; }
+a.ask-fab {
+    background: rgba(255,255,255,0.82) !important;
+    color: #FF7043 !important;
+    border: 2px solid rgba(255,112,67,0.40) !important;
+    backdrop-filter: blur(12px) !important;
+}
+a.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
 
 /* ── Position st.dialog as a bottom-right chat panel ── */
 /* backdrop: dim overlay aligned to bottom-right */
