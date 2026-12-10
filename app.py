@@ -12,9 +12,12 @@ st.set_page_config(
 )
 
 # ── CUSTOM FAVICON ───────────────────────────────────────────────────
-st.markdown("""
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%234F46E5'/%3E%3Cg stroke='white' stroke-linecap='round' transform='translate(50,50)'%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(22.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(45)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(67.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(90)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(112.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(135)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(157.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(180)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(202.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(225)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(247.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(270)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(292.5)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-42' stroke-width='3' stroke-opacity='0.95' transform='rotate(315)'/%3E%3Cline x1='0' y1='-8' x2='0' y2='-28' stroke-width='2' stroke-opacity='0.6' transform='rotate(337.5)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='8' fill='white' opacity='0.95'/%3E%3Ccircle cx='50' cy='50' r='4' fill='white'/%3E%3C/svg%3E">
-""", unsafe_allow_html=True)
+st.markdown(
+    "<link rel='icon' href='data:image/svg+xml,"
+    "<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22>"
+    "<text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>'>",
+    unsafe_allow_html=True,
+)
 
 
 from utils.date_utils import now_date_str, now_time_str
@@ -542,72 +545,20 @@ st.markdown("""
     max-height: calc(78vh - 60px) !important;
 }
 
-/* FAB button styling — applied after JS positions it */
-button[data-fab="ask"] {
-    background: rgba(255,255,255,0.88) !important;
-    color: #FF7043 !important;
-    border: 2px solid rgba(255,112,67,0.40) !important;
-    backdrop-filter: blur(12px) !important;
+/* Ask My Brain navbar button */
+div[data-testid="stButton"]:has(button[data-testid="baseButton-secondary"][key="_ask_brain_nav"]) button,
+div[data-testid="stButton"] button[key="_ask_brain_nav"] {
+    background: linear-gradient(135deg, #FF7043, #FF9A56) !important;
+    color: #fff !important;
+    border: none !important;
     border-radius: 50px !important;
-    padding: 11px 20px !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    box-shadow: 0 4px 18px rgba(255,112,67,0.28) !important;
-    transition: transform 0.15s, box-shadow 0.15s !important;
-    cursor: pointer !important;
+    padding: 6px 16px !important;
     white-space: nowrap !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 7px !important;
-}
-button[data-fab="ask"]:hover {
-    background: rgba(255,255,255,0.98) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 24px rgba(255,112,67,0.42) !important;
 }
 </style>
-<script>
-(function() {
-  function setupFab() {
-    var btns = Array.from(document.querySelectorAll('button'));
-    var btn = btns.find(function(b) {
-      return b.textContent && b.textContent.trim() === 'Ask My Brain';
-    });
-    if (!btn) return;
-    // Mark for CSS styling
-    btn.setAttribute('data-fab', 'ask');
-    // Add FA icon if not already there
-    if (!btn.querySelector('i')) {
-      var icon = document.createElement('i');
-      icon.className = 'fas fa-brain';
-      btn.insertBefore(icon, btn.firstChild);
-    }
-    // Position the wrapper div fixed at bottom-right
-    var wrapper = btn.parentElement;
-    while (wrapper && wrapper.getAttribute('data-testid') !== 'stButton') {
-      wrapper = wrapper.parentElement;
-    }
-    if (wrapper) {
-      wrapper.style.position = 'fixed';
-      wrapper.style.bottom = '28px';
-      wrapper.style.right = '28px';
-      wrapper.style.zIndex = '9999';
-      wrapper.style.margin = '0';
-    }
-  }
-  // Run after Streamlit renders and after each rerun
-  setTimeout(setupFab, 200);
-  setTimeout(setupFab, 800);
-  var obs = new MutationObserver(function() {
-    clearTimeout(obs._t);
-    obs._t = setTimeout(setupFab, 150);
-  });
-  obs.observe(document.body, {childList: true, subtree: true});
-})();
-</script>
 """, unsafe_allow_html=True)
-
-_ask_fab_clicked = st.button("Ask My Brain", key="_ask_brain_fab")
 
 
 # ── TOP NAVBAR ───────────────────────────────────────────────────────
@@ -619,12 +570,11 @@ _avail = [
     or (m["provider"] == "groq" and GROQ_API_KEY)
 ]
 
-nav_col1, nav_col2, nav_col3 = st.columns([4, 2, 4], gap="small")
+nav_col1, nav_col2, nav_col3 = st.columns([3, 2, 4], gap="small")
 
 with nav_col1:
-    st.markdown(
-        '<div class="nav-brand"><i class="fas fa-brain" style="color:#FF7043;font-size:22px;"></i></div>',
-        unsafe_allow_html=True,
+    _ask_fab_clicked = st.button(
+        "\U0001f9e0 Ask My Brain", key="_ask_brain_nav"
     )
 
 with nav_col2:
@@ -645,7 +595,7 @@ with nav_col2:
         set_model(selected_model_idx)
         set_embed_key_index(0)
     else:
-        st.markdown('<span style="color:#9CA3AF;font-size:12px;font-family:monospace;">🤖 No AI configured</span>', unsafe_allow_html=True)
+        st.markdown('<span style="color:#9CA3AF;font-size:12px;font-family:monospace;">No AI configured</span>', unsafe_allow_html=True)
 
 with nav_col3:
     _ai_err = get_last_error()
