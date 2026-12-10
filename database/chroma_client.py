@@ -14,11 +14,31 @@ import numpy as np
 import streamlit as st
 
 
+@st.cache_resource(show_spinner=False)
+def _get_store_resource() -> dict:
+    """
+    Global vector store shared across all reruns and page reloads.
+    Lives for the lifetime of the server process — FAB reloads don't rebuild it.
+    """
+    return {"notes": [], "initialized": False}
+
+
 def _get_store() -> list:
-    """Returns the in-memory vector store (persists across reruns via session_state)."""
-    if "vector_store" not in st.session_state:
-        st.session_state.vector_store = []
-    return st.session_state.vector_store
+    return _get_store_resource()["notes"]
+
+
+def is_store_initialized() -> bool:
+    return _get_store_resource()["initialized"]
+
+
+def mark_store_initialized():
+    _get_store_resource()["initialized"] = True
+
+
+def reset_store():
+    r = _get_store_resource()
+    r["notes"] = []
+    r["initialized"] = False
 
 
 def add_note_to_chroma(note_id: str, text: str, category: str, embedding: list):
@@ -121,7 +141,8 @@ def rebuild_from_sheets(brain_notes: list) -> int:
     """
     from ai.embeddings_client import get_embedding
 
-    st.session_state.vector_store = []
+    store_ref = _get_store_resource()
+    store_ref["notes"] = []
     added = 0
     needs_generation = []
 

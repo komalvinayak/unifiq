@@ -22,13 +22,21 @@ from ai.gemini_client import get_last_error, set_model, get_model_index, get_sel
 from ai.embeddings_client import set_key_index as set_embed_key_index
 from config.settings import GEMINI_KEYS, GROQ_API_KEY, AVAILABLE_MODELS, BRAIN_CATEGORIES
 from database.sheets_client import get_all_rows
-from database.chroma_client import rebuild_from_sheets, get_note_count
+from database.chroma_client import rebuild_from_sheets, get_note_count, is_store_initialized, mark_store_initialized
 from modules.brain.brain_core import categorize_note, save_note, categorize_note_with_confidence, detect_mood
 from modules.brain.brain_rag import rag_answer
 
 
 def mufakkir_spinner(text="Ctrl+F in progress..."):
     return st.spinner(text)
+
+
+# ── HIDDEN SIDEBAR TRIGGER BUTTONS ───────────────────────────────────
+# These are real st.button widgets hidden via CSS. The visible FAB buttons
+# click them via JavaScript — no page reload, just an in-page Streamlit rerun.
+with st.sidebar:
+    _sb_qc   = st.button("​​", key="_fab_qc_sb",   label_visibility="hidden")
+    _sb_ask  = st.button("​‌", key="_fab_ask_sb",  label_visibility="hidden")
 
 
 # ── QUICK CAPTURE DIALOG ─────────────────────────────────────────────
@@ -162,83 +170,23 @@ if _HAS_DIALOG:
 
 
 # ── STARTUP ──────────────────────────────────────────────────────────
-if "chroma_initialized" not in st.session_state:
+# Vector store lives in @st.cache_resource — survives page reloads and
+# FAB clicks. Only rebuild once per server boot, not per user session.
+if not is_store_initialized():
     try:
         brain_notes = get_all_rows("brain_notes")
         if brain_notes:
             rebuild_from_sheets(brain_notes)
-            st.session_state.chroma_note_count = get_note_count()
-            st.session_state.chroma_error = None
-        else:
-            st.session_state.chroma_note_count = 0
-            st.session_state.chroma_error = None
+        mark_store_initialized()
     except Exception as e:
-        st.session_state.chroma_note_count = 0
         st.session_state.chroma_error = str(e)
+
+if "chroma_initialized" not in st.session_state:
     st.session_state.chroma_initialized = True
+    st.session_state.chroma_note_count = get_note_count()
+    st.session_state.chroma_error = st.session_state.get("chroma_error")
 
 
-# ── ONE-TIME SPLASH SCREEN ───────────────────────────────────────────
-# Skip when FAB button clicked — it causes a full page reload with query params,
-# which resets session state; showing the splash would cover the dialog.
-if not st.session_state.get("splash_shown") and not dict(st.query_params):
-    st.session_state["splash_shown"] = True
-    st.markdown("""
-<style>
-#mufakkir-splash {
-    position: fixed; inset: 0; z-index: 999999;
-    background: #FFFFFF;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    animation: splash-out 0.5s ease-out 2.5s forwards;
-    pointer-events: all;
-}
-@keyframes splash-out {
-    0%   { opacity: 1; pointer-events: all; }
-    100% { opacity: 0; pointer-events: none; }
-}
-body:has([data-testid="stHorizontalBlock"]) #mufakkir-splash {
-    animation: splash-out 0.4s ease-out forwards;
-}
-.splash-starburst { animation: splash-spin 3s linear infinite; }
-@keyframes splash-spin {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-}
-</style>
-<div id="mufakkir-splash">
-  <div class="splash-starburst">
-    <svg viewBox="0 0 200 200" width="110" height="110" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="100" cy="100" r="92" fill="none" stroke="#EEF2FF" stroke-width="2"/>
-      <g stroke-linecap="round" transform="translate(100,100)">
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(45)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(90)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(135)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(180)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(225)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(270)"/>
-        <line x1="0" y1="-18" x2="0" y2="-84" stroke="#4F46E5" stroke-width="4" opacity="0.95" transform="rotate(315)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(22.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(67.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(112.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(157.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(202.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(247.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(292.5)"/>
-        <line x1="0" y1="-18" x2="0" y2="-56" stroke="#818CF8" stroke-width="2" opacity="0.5" transform="rotate(337.5)"/>
-      </g>
-      <circle cx="100" cy="100" r="16" fill="#4F46E5" opacity="0.95"/>
-      <circle cx="100" cy="100" r="8" fill="#6366F1"/>
-    </svg>
-  </div>
-  <div style="margin-top:24px;font-size:28px;font-weight:800;color:#1E1E2E;letter-spacing:-0.5px;"><i class="fas fa-brain" style="color:#FF7043;margin-right:8px;"></i>Mufakkir</div>
-  <div style="margin-top:8px;font-size:14px;color:#6B7280;font-style:italic;">Ctrl+F for your brain.</div>
-</div>
-""", unsafe_allow_html=True)
-else:
-    # Mark splash as shown even when skipped (FAB click or subsequent reruns)
-    st.session_state["splash_shown"] = True
 
 
 # ── FELY-INSPIRED AURORA THEME ───────────────────────────────────────
@@ -599,10 +547,22 @@ a.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
 }
 </style>
 
+/* Hide the sidebar — trigger buttons live there but are clicked via JS */
+section[data-testid="stSidebar"] { display: none !important; }
+
+</style>
+
 <div class="fab-stack">
-  <a class="ask-fab" href="?ask_open=1" target="_top"><i class="fas fa-magnifying-glass"></i> Ask My Brain</a>
-  <a class="qc-fab"  href="?qc_open=1"  target="_top"><i class="fas fa-pen-to-square"></i> Quick Capture</a>
+  <button class="ask-fab" onclick="
+    var sb = document.querySelectorAll('section[data-testid=stSidebarContent] button');
+    if(sb[1]) sb[1].click();
+  "><i class="fas fa-magnifying-glass"></i> Ask My Brain</button>
+  <button class="qc-fab" onclick="
+    var sb = document.querySelectorAll('section[data-testid=stSidebarContent] button');
+    if(sb[0]) sb[0].click();
+  "><i class="fas fa-pen-to-square"></i> Quick Capture</button>
 </div>
+<style>
 """, unsafe_allow_html=True)
 
 
@@ -668,36 +628,23 @@ if _ai_err or _chroma_err or _note_count == 0:
             st.code(_ai_err, language=None)
         if _note_count == 0:
             if st.button("🔄 Rebuild Index"):
+                from database.chroma_client import reset_store
+                reset_store()
                 st.session_state.pop("chroma_initialized", None)
                 st.rerun()
 
 # ── MAIN ─────────────────────────────────────────────────────────────
 
-# ── FLOATING BUTTON DIALOG TRIGGERS ─────────────────────────────────
-# FAB buttons use href="?qc_open=1" which causes a full page reload on
-# Streamlit Cloud. We detect params, latch flags into session state, and
-# call st.rerun() so the dialog opens cleanly on the next rerun
-# (session state survives st.rerun(), unlike a full page reload).
-_qc_params = st.query_params
-_qc_from_url = _qc_params.get("qc_open") == "1"
-_ask_from_url = _qc_params.get("ask_open") == "1"
-
-if _qc_from_url:
-    st.session_state["_qc_trigger"] = True
-    del _qc_params["qc_open"]   # param deletion doesn't trigger a rerun in Streamlit >= 1.37
-
-if _ask_from_url:
-    st.session_state["_ask_brain_open"] = True
-    del _qc_params["ask_open"]
-
-# Open dialogs immediately in this same run (no extra st.rerun() needed)
-if st.session_state.pop("_qc_trigger", False):
+# ── FAB DIALOG TRIGGERS ───────────────────────────────────────────────
+# _sb_qc / _sb_ask are set True when the sidebar trigger buttons are clicked
+# (via JS from the visible FAB HTML buttons). No page reload — in-page rerun.
+if _sb_qc or st.session_state.pop("_qc_trigger", False):
     if _HAS_DIALOG:
         _quick_capture_dialog()
     else:
         st.session_state["show_qc_fallback"] = True
 
-if st.session_state.get("_ask_brain_open"):
+if _sb_ask or st.session_state.get("_ask_brain_open"):
     if _HAS_DIALOG:
         st.session_state["_ask_brain_open"] = False
         _ask_brain_dialog()
