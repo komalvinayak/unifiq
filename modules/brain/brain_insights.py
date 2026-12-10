@@ -497,11 +497,26 @@ def show_insights(all_notes: list):
     cat_counts = Counter(n.get("category", "Personal") for n in all_notes)
     top_cat = cat_counts.most_common(1)[0][0] if cat_counts else "—"
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Notes", total)
-    c2.metric("This Week", len(week_notes))
-    c3.metric("Most Common Category", f"{CAT_EMOJI.get(top_cat,'')} {top_cat}")
-    c4.metric("Categories Used", len(cat_counts))
+    st.markdown(f"""
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:4px;">
+  <div style="background:linear-gradient(135deg,#4F46E5,#818CF8);border-radius:12px;padding:14px 16px;color:white;">
+    <div style="font-size:1.9rem;font-weight:800;line-height:1;">{total}</div>
+    <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">Total Notes</div>
+  </div>
+  <div style="background:linear-gradient(135deg,#059669,#34D399);border-radius:12px;padding:14px 16px;color:white;">
+    <div style="font-size:1.9rem;font-weight:800;line-height:1;">{len(week_notes)}</div>
+    <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">This Week</div>
+  </div>
+  <div style="background:linear-gradient(135deg,#D97706,#FBBF24);border-radius:12px;padding:14px 16px;color:white;overflow:hidden;">
+    <div style="font-size:1.3rem;font-weight:800;line-height:1.1;">{CAT_EMOJI.get(top_cat,"")} {top_cat}</div>
+    <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">Top Category</div>
+  </div>
+  <div style="background:linear-gradient(135deg,#7C3AED,#A78BFA);border-radius:12px;padding:14px 16px;color:white;">
+    <div style="font-size:1.9rem;font-weight:800;line-height:1;">{len(cat_counts)}</div>
+    <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">Categories Used</div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
     st.divider()
 
@@ -509,10 +524,9 @@ def show_insights(all_notes: list):
 
     # ── MOST ACTIVE DAY OF WEEK ───────────────────────────────────────
     with col_left:
-        st.markdown("**📅 Most Active Thinking Day**")
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">📅 Most Active Thinking Day</div>', unsafe_allow_html=True)
         day_counts = Counter()
         for n in all_notes:
-            # Try stored day_of_week first
             dow = n.get("day_of_week", "")
             if dow:
                 day_counts[dow] += 1
@@ -522,29 +536,40 @@ def show_insights(all_notes: list):
                     day_counts[d.strftime("%A")] += 1
 
         if day_counts:
-            days_order = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
-            day_data = {d: day_counts.get(d, 0) for d in days_order}
-            max_count = max(day_data.values()) or 1
-            for day, count in day_data.items():
-                bar_w = int(count / max_count * 100)
-                top = day == day_counts.most_common(1)[0][0]
-                color = "#4F46E5" if top else "#E5E7EB"
-                label_color = "#4F46E5" if top else "#6B7280"
-                st.markdown(
-                    f'<div style="margin:4px 0;display:flex;align-items:center;gap:8px;">'
-                    f'<div style="width:80px;font-size:0.82rem;color:{label_color};font-weight:{"600" if top else "400"};">{day[:3]}</div>'
-                    f'<div style="flex:1;background:#F3F4F6;border-radius:4px;height:16px;overflow:hidden;">'
-                    f'<div style="width:{bar_w}%;background:{color};height:100%;border-radius:4px;"></div></div>'
-                    f'<div style="width:28px;font-size:0.78rem;color:#9CA3AF;text-align:right;">{count}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
+            _days_full = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+            _day_abbr  = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+            _day_vals  = [day_counts.get(d, 0) for d in _days_full]
+            _max_dv    = max(_day_vals) if max(_day_vals) > 0 else 1
+            _day_colors = [
+                "#4F46E5" if v == _max_dv and v > 0
+                else "#818CF8" if v > _max_dv * 0.6
+                else "#C7D2FE" if v > 0
+                else "#F3F4F6"
+                for v in _day_vals
+            ]
+            _dfig = go.Figure(go.Bar(
+                y=_day_abbr[::-1], x=_day_vals[::-1],
+                orientation='h',
+                marker=dict(color=_day_colors[::-1], line=dict(width=0)),
+                text=[str(v) if v > 0 else "" for v in _day_vals[::-1]],
+                textposition='outside',
+                textfont=dict(size=11, color='#374151'),
+                hovertemplate='%{y}: %{x} notes<extra></extra>',
+            ))
+            _dfig.update_layout(
+                height=230, margin=dict(l=0, r=45, t=4, b=4),
+                paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+                xaxis=dict(showgrid=False, showticklabels=False, zeroline=False, range=[0, _max_dv * 1.5]),
+                yaxis=dict(tickfont=dict(size=12, color='#374151'), gridcolor='rgba(0,0,0,0)'),
+                bargap=0.3, showlegend=False,
+            )
+            st.plotly_chart(_dfig, use_container_width=True)
         else:
             st.caption("Not enough data yet.")
 
     # ── MOST ACTIVE TIME OF DAY ───────────────────────────────────────
     with col_right:
-        st.markdown("**🕐 Most Active Thinking Time (IST)**")
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">🕐 Most Active Thinking Time (IST)</div>', unsafe_allow_html=True)
         hour_counts = Counter()
         for n in all_notes:
             h = _parse_time_hour(n.get("time", "") or n.get("created_time", ""))
@@ -552,29 +577,36 @@ def show_insights(all_notes: list):
                 hour_counts[h] += 1
 
         if hour_counts:
-            # Group into blocks
-            blocks = {
-                "Morning (6–12)":   sum(hour_counts.get(h, 0) for h in range(6, 12)),
-                "Afternoon (12–17)": sum(hour_counts.get(h, 0) for h in range(12, 17)),
-                "Evening (17–21)":  sum(hour_counts.get(h, 0) for h in range(17, 21)),
-                "Night (21–6)":     sum(hour_counts.get(h, 0) for h in list(range(21, 24)) + list(range(0, 6))),
-            }
-            max_b = max(blocks.values()) or 1
-            top_block = max(blocks, key=blocks.get)
-            for label, count in blocks.items():
-                bar_w = int(count / max_b * 100)
-                top = label == top_block
-                color = "#4F46E5" if top else "#E5E7EB"
-                lc    = "#4F46E5" if top else "#6B7280"
-                st.markdown(
-                    f'<div style="margin:4px 0;display:flex;align-items:center;gap:8px;">'
-                    f'<div style="width:140px;font-size:0.82rem;color:{lc};font-weight:{"600" if top else "400"};">{label}</div>'
-                    f'<div style="flex:1;background:#F3F4F6;border-radius:4px;height:16px;overflow:hidden;">'
-                    f'<div style="width:{bar_w}%;background:{color};height:100%;border-radius:4px;"></div></div>'
-                    f'<div style="width:28px;font-size:0.78rem;color:#9CA3AF;text-align:right;">{count}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
+            _time_blocks = [
+                ("🌅 Morning",   sum(hour_counts.get(h, 0) for h in range(6, 12)),  "#F59E0B"),
+                ("☀️ Afternoon", sum(hour_counts.get(h, 0) for h in range(12, 17)), "#F97316"),
+                ("🌆 Evening",   sum(hour_counts.get(h, 0) for h in range(17, 21)), "#8B5CF6"),
+                ("🌙 Night",     sum(hour_counts.get(h, 0) for h in list(range(21, 24)) + list(range(0, 6))), "#1E40AF"),
+            ]
+            _tb_labels = [b[0] for b in _time_blocks]
+            _tb_vals   = [b[1] for b in _time_blocks]
+            _tb_colors = [b[2] for b in _time_blocks]
+            _max_tb = max(_tb_vals) if max(_tb_vals) > 0 else 1
+            _top_tb = _tb_vals.index(max(_tb_vals)) if any(v > 0 for v in _tb_vals) else -1
+            _tb_final_colors = [c if i == _top_tb else f"{c}70" for i, c in enumerate(_tb_colors)]
+
+            _tfig = go.Figure(go.Bar(
+                y=_tb_labels[::-1], x=_tb_vals[::-1],
+                orientation='h',
+                marker=dict(color=_tb_final_colors[::-1], line=dict(width=0)),
+                text=[str(v) if v > 0 else "" for v in _tb_vals[::-1]],
+                textposition='outside',
+                textfont=dict(size=11, color='#374151'),
+                hovertemplate='%{y}: %{x} notes<extra></extra>',
+            ))
+            _tfig.update_layout(
+                height=190, margin=dict(l=0, r=45, t=4, b=4),
+                paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+                xaxis=dict(showgrid=False, showticklabels=False, zeroline=False, range=[0, _max_tb * 1.5]),
+                yaxis=dict(tickfont=dict(size=11, color='#374151'), gridcolor='rgba(0,0,0,0)'),
+                bargap=0.35, showlegend=False,
+            )
+            st.plotly_chart(_tfig, use_container_width=True)
         else:
             st.caption("Not enough time data yet.")
 
@@ -582,50 +614,75 @@ def show_insights(all_notes: list):
 
     col_kw, col_cat = st.columns(2)
 
-    # ── TOP 5 KEYWORDS ────────────────────────────────────────────────
+    # ── TOP KEYWORDS ──────────────────────────────────────────────────
     with col_kw:
-        st.markdown("**🔑 Top 5 Repeated Keywords**")
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">🔑 Top Keywords</div>', unsafe_allow_html=True)
         word_counts = Counter()
         for n in all_notes:
             words = re.findall(r"\b[a-zA-Z]{3,}\b", n.get("content", "").lower())
             word_counts.update(w for w in words if w not in _STOPWORDS)
 
-        top_words = word_counts.most_common(5)
+        top_words = word_counts.most_common(10)
         if top_words:
-            max_wc = top_words[0][1] or 1
-            for word, count in top_words:
-                bar_w = int(count / max_wc * 100)
-                st.markdown(
-                    f'<div style="margin:6px 0;display:flex;align-items:center;gap:8px;">'
-                    f'<div style="width:100px;font-size:0.85rem;color:#1E1E2E;font-weight:500;">{word.capitalize()}</div>'
-                    f'<div style="flex:1;background:#F3F4F6;border-radius:4px;height:18px;overflow:hidden;">'
-                    f'<div style="width:{bar_w}%;background:#4F46E5;height:100%;border-radius:4px;"></div></div>'
-                    f'<div style="width:32px;font-size:0.8rem;color:#9CA3AF;text-align:right;">{count}×</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
+            _kw_words  = [w.capitalize() for w, _ in top_words][::-1]
+            _kw_counts = [c for _, c in top_words][::-1]
+            _max_kw    = max(_kw_counts) if _kw_counts else 1
+            _kw_colors = [
+                f"rgba(79,70,229,{0.25 + 0.75 * c / _max_kw:.2f})"
+                for c in _kw_counts
+            ]
+            _kwfig = go.Figure(go.Bar(
+                y=_kw_words, x=_kw_counts,
+                orientation='h',
+                marker=dict(color=_kw_colors, line=dict(width=0)),
+                text=[f"{c}×" for c in _kw_counts],
+                textposition='outside',
+                textfont=dict(size=10, color='#374151'),
+                hovertemplate='%{y}: %{x} mentions<extra></extra>',
+            ))
+            _kwfig.update_layout(
+                height=320, margin=dict(l=10, r=55, t=4, b=4),
+                paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+                xaxis=dict(showgrid=False, showticklabels=False, zeroline=False, range=[0, _max_kw * 1.55]),
+                yaxis=dict(tickfont=dict(size=11, color='#374151'), gridcolor='rgba(0,0,0,0)'),
+                bargap=0.25, showlegend=False,
+            )
+            st.plotly_chart(_kwfig, use_container_width=True)
         else:
             st.caption("Not enough data yet.")
 
-    # ── CATEGORY DISTRIBUTION ─────────────────────────────────────────
+    # ── CATEGORY DISTRIBUTION (DONUT) ────────────────────────────────
     with col_cat:
-        st.markdown("**📂 Category Distribution**")
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">📂 Category Distribution</div>', unsafe_allow_html=True)
         if cat_counts:
-            total_cats = sum(cat_counts.values())
-            for cat in BRAIN_CATEGORIES:
-                count = cat_counts.get(cat, 0)
-                pct = int(count / total_cats * 100) if total_cats else 0
-                color = _CAT_COLOR.get(cat, "#6B7280")
-                emoji = CAT_EMOJI.get(cat, "📝")
-                st.markdown(
-                    f'<div style="margin:6px 0;display:flex;align-items:center;gap:8px;">'
-                    f'<div style="width:100px;font-size:0.82rem;color:#374151;">{emoji} {cat}</div>'
-                    f'<div style="flex:1;background:#F3F4F6;border-radius:4px;height:16px;overflow:hidden;">'
-                    f'<div style="width:{pct}%;background:{color};height:100%;border-radius:4px;"></div></div>'
-                    f'<div style="width:40px;font-size:0.78rem;color:#9CA3AF;text-align:right;">{count} ({pct}%)</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
+            _total_cats  = sum(cat_counts.values())
+            _cats_active = [c for c in BRAIN_CATEGORIES if cat_counts.get(c, 0) > 0]
+            _cat_vals    = [cat_counts.get(c, 0) for c in _cats_active]
+            _cat_colors  = [_CAT_COLOR.get(c, "#6B7280") for c in _cats_active]
+            _cat_labels  = [f"{CAT_EMOJI.get(c, '📝')} {c}" for c in _cats_active]
+
+            _catfig = go.Figure(go.Pie(
+                labels=_cat_labels, values=_cat_vals,
+                hole=0.58,
+                marker=dict(colors=_cat_colors, line=dict(color='white', width=2)),
+                textinfo='percent',
+                textfont=dict(size=11),
+                hovertemplate='%{label}: %{value} notes (%{percent})<extra></extra>',
+                direction='clockwise', sort=True,
+            ))
+            _catfig.add_annotation(
+                text=f"<b>{_total_cats}</b><br>notes",
+                x=0.5, y=0.5, showarrow=False,
+                font=dict(size=16, color='#1E1E2E'),
+                align='center',
+            )
+            _catfig.update_layout(
+                height=320, margin=dict(l=0, r=0, t=4, b=0),
+                paper_bgcolor='rgba(0,0,0,0)',
+                legend=dict(font=dict(size=11), orientation='v', x=1.0, y=0.5),
+                showlegend=True,
+            )
+            st.plotly_chart(_catfig, use_container_width=True)
 
     st.divider()
 

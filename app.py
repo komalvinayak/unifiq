@@ -179,7 +179,9 @@ if "chroma_initialized" not in st.session_state:
 
 
 # ── ONE-TIME SPLASH SCREEN ───────────────────────────────────────────
-if not st.session_state.get("splash_shown"):
+# Skip when FAB button clicked — it causes a full page reload with query params,
+# which resets session state; showing the splash would cover the dialog.
+if not st.session_state.get("splash_shown") and not dict(st.query_params):
     st.session_state["splash_shown"] = True
     st.markdown("""
 <style>
@@ -234,6 +236,9 @@ body:has([data-testid="stHorizontalBlock"]) #mufakkir-splash {
   <div style="margin-top:8px;font-size:14px;color:#6B7280;font-style:italic;">Ctrl+F for your brain.</div>
 </div>
 """, unsafe_allow_html=True)
+else:
+    # Mark splash as shown even when skipped (FAB click or subsequent reruns)
+    st.session_state["splash_shown"] = True
 
 
 # ── LIGHT NOTION THEME ───────────────────────────────────────────────
@@ -541,28 +546,28 @@ if _ai_err or _chroma_err or _note_count == 0:
 
 # ── MAIN ─────────────────────────────────────────────────────────────
 
-# Quick Capture via floating button (query param trigger)
-# Use new st.query_params (Streamlit ≥ 1.30) or fall back to experimental API
-try:
-    _qc_params = st.query_params
-    _qc_open = _qc_params.get("qc_open") == "1"
-    if _qc_open and "qc_open" in _qc_params:
-        del _qc_params["qc_open"]
-    _ask_open = _qc_params.get("ask_open") == "1"
-    if _ask_open and "ask_open" in _qc_params:
-        del _qc_params["ask_open"]
-except AttributeError:
-    _raw = st.experimental_get_query_params()
-    _qc_open = _raw.get("qc_open", [""])[0] == "1"
-    _ask_open = _raw.get("ask_open", [""])[0] == "1"
-    if _qc_open or _ask_open:
-        st.experimental_set_query_params()
+# ── FLOATING BUTTON DIALOG TRIGGERS ─────────────────────────────────
+# FAB buttons use href="?qc_open=1" which causes a full page reload on
+# Streamlit Cloud. We detect params, latch flags into session state, and
+# call st.rerun() so the dialog opens cleanly on the next rerun
+# (session state survives st.rerun(), unlike a full page reload).
+_qc_params = st.query_params
+_qc_from_url = _qc_params.get("qc_open") == "1"
+_ask_from_url = _qc_params.get("ask_open") == "1"
 
-# Latch into session state so the dialog survives st.rerun() after answering
-if _ask_open:
+if _qc_from_url:
+    st.session_state["_qc_trigger"] = True
+    del _qc_params["qc_open"]
+
+if _ask_from_url:
     st.session_state["_ask_brain_open"] = True
+    del _qc_params["ask_open"]
 
-if _qc_open:
+if _qc_from_url or _ask_from_url:
+    st.rerun()  # clean rerun: params removed from URL, flags set in session state
+
+# Open dialogs from session state flags set by previous rerun
+if st.session_state.pop("_qc_trigger", False):
     if _HAS_DIALOG:
         _quick_capture_dialog()
     else:
@@ -570,8 +575,10 @@ if _qc_open:
 
 if st.session_state.get("_ask_brain_open"):
     if _HAS_DIALOG:
-        st.session_state["_ask_brain_open"] = False   # clear before dialog opens; rerun inside dialog re-sets it
+        st.session_state["_ask_brain_open"] = False
         _ask_brain_dialog()
+    else:
+        st.session_state["show_ask_fallback"] = True
 
 # Fallback capture form (Streamlit < 1.37)
 if not _HAS_DIALOG and st.session_state.get("show_qc_fallback"):
@@ -633,6 +640,23 @@ if not _HAS_DIALOG and st.session_state.get("show_qc_fallback"):
             else:
                 st.warning("Write something first.")
         st.divider()
+
+# Ask My Brain fallback when st.dialog is unavailable
+if not _HAS_DIALOG and st.session_state.get("show_ask_fallback"):
+    st.markdown("### 🔍 Ask My Brain")
+    ask_q = st.text_input("Ask anything about your notes…", key="ask_fallback_input")
+    col_ab, col_cl = st.columns([3, 1])
+    if col_ab.button("Ask", type="primary", key="ask_fallback_btn") and ask_q.strip():
+        from modules.brain.brain_core import _do_ask_brain
+        try:
+            answer = _do_ask_brain(ask_q.strip())
+            st.markdown(f'<div style="background:#F0F0FF;border:1px solid #C7D2FE;border-radius:10px;padding:14px 16px;">{answer}</div>', unsafe_allow_html=True)
+        except Exception:
+            st.info("Ask My Brain requires notes in your library first.")
+    if col_cl.button("✕ Close", key="ask_fallback_close"):
+        st.session_state.pop("show_ask_fallback", None)
+        st.rerun()
+    st.divider()
 
 from modules.brain.brain_core import show
 show()
