@@ -31,12 +31,11 @@ def mufakkir_spinner(text="Ctrl+F in progress..."):
     return st.spinner(text)
 
 
-# ── HIDDEN SIDEBAR TRIGGER BUTTONS ───────────────────────────────────
-# These are real st.button widgets hidden via CSS. The visible FAB buttons
-# click them via JavaScript — no page reload, just an in-page Streamlit rerun.
+# ── HIDDEN SIDEBAR TRIGGER BUTTON ────────────────────────────────────
+# Real st.button in the hidden sidebar. The visible FAB clicks it via JS
+# to open Ask My Brain without a page reload.
 with st.sidebar:
-    _sb_qc   = st.button("​​", key="_fab_qc_sb")
-    _sb_ask  = st.button("​‌", key="_fab_ask_sb")
+    _sb_ask = st.button("​", key="_fab_ask_sb")
 
 
 # ── QUICK CAPTURE DIALOG ─────────────────────────────────────────────
@@ -548,21 +547,20 @@ st.markdown("""
     max-height: calc(78vh - 60px) !important;
 }
 
-/* Hide the sidebar — trigger buttons live there but are clicked via JS */
-section[data-testid="stSidebar"] { display: none !important; }
+/* Hide sidebar off-screen (visibility:hidden keeps React handlers alive) */
+section[data-testid="stSidebar"] {
+    position: fixed !important;
+    left: -9999px !important;
+    visibility: hidden !important;
+}
 </style>
 
 <div class="fab-stack">
   <button class="ask-fab" onclick="
-    var sb = document.querySelectorAll('section[data-testid=stSidebarContent] button');
-    if(sb[1]) sb[1].click();
+    var btn = document.querySelector('section[data-testid=stSidebar] button');
+    if(btn) btn.click();
   "><i class="fas fa-magnifying-glass"></i> Ask My Brain</button>
-  <button class="qc-fab" onclick="
-    var sb = document.querySelectorAll('section[data-testid=stSidebarContent] button');
-    if(sb[0]) sb[0].click();
-  "><i class="fas fa-pen-to-square"></i> Quick Capture</button>
 </div>
-<style>
 """, unsafe_allow_html=True)
 
 
@@ -636,9 +634,7 @@ if _ai_err or _chroma_err or _note_count == 0:
 # ── MAIN ─────────────────────────────────────────────────────────────
 
 # ── FAB DIALOG TRIGGERS ───────────────────────────────────────────────
-# _sb_qc / _sb_ask are set True when the sidebar trigger buttons are clicked
-# (via JS from the visible FAB HTML buttons). No page reload — in-page rerun.
-if _sb_qc or st.session_state.pop("_qc_trigger", False):
+if st.session_state.pop("_qc_trigger", False):
     if _HAS_DIALOG:
         _quick_capture_dialog()
     else:
