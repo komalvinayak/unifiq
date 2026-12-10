@@ -457,7 +457,7 @@ st.markdown("""
     align-items: flex-end;
     gap: 10px;
 }
-a.qc-fab, a.ask-fab {
+.qc-fab, .ask-fab {
     border-radius: 50px;
     padding: 11px 20px;
     font-size: 14px; font-weight: 600;
@@ -469,24 +469,26 @@ a.qc-fab, a.ask-fab {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
+    outline: none;
 }
-a.qc-fab:hover, a.ask-fab:hover {
+.qc-fab:hover, .ask-fab:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(79,70,229,0.5);
 }
-a.qc-fab {
+.qc-fab {
     background: linear-gradient(135deg, #FF7043, #FF9A56) !important;
     color: #fff !important; border: none !important;
     box-shadow: 0 4px 18px rgba(255,112,67,0.48) !important;
 }
-a.qc-fab:hover { background: linear-gradient(135deg, #E8623A, #FF8A45) !important; }
-a.ask-fab {
+.qc-fab:hover { background: linear-gradient(135deg, #E8623A, #FF8A45) !important; }
+.ask-fab {
     background: rgba(255,255,255,0.82) !important;
     color: #FF7043 !important;
     border: 2px solid rgba(255,112,67,0.40) !important;
     backdrop-filter: blur(12px) !important;
 }
-a.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
+.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
 
 /* ── Position st.dialog as a bottom-right chat panel ── */
 /* backdrop: dim overlay aligned to bottom-right */
@@ -545,11 +547,9 @@ a.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
     overflow-y: auto !important;
     max-height: calc(78vh - 60px) !important;
 }
-</style>
 
 /* Hide the sidebar — trigger buttons live there but are clicked via JS */
 section[data-testid="stSidebar"] { display: none !important; }
-
 </style>
 
 <div class="fab-stack">
