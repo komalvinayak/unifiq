@@ -6,7 +6,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Mufakkir",
-    page_icon="✨",
+    page_icon="🧠",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -542,15 +542,8 @@ st.markdown("""
     max-height: calc(78vh - 60px) !important;
 }
 
-/* FAB — native st.button positioned fixed via adjacent-sibling CSS */
-div#_ask_fab_marker + div[data-testid="stButton"] {
-    position: fixed !important;
-    bottom: 28px !important;
-    right: 28px !important;
-    z-index: 9999 !important;
-    margin: 0 !important;
-}
-div#_ask_fab_marker + div[data-testid="stButton"] > button {
+/* FAB button styling — applied after JS positions it */
+button[data-fab="ask"] {
     background: rgba(255,255,255,0.88) !important;
     color: #FF7043 !important;
     border: 2px solid rgba(255,112,67,0.40) !important;
@@ -563,18 +556,58 @@ div#_ask_fab_marker + div[data-testid="stButton"] > button {
     transition: transform 0.15s, box-shadow 0.15s !important;
     cursor: pointer !important;
     white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
 }
-div#_ask_fab_marker + div[data-testid="stButton"] > button:hover {
+button[data-fab="ask"]:hover {
     background: rgba(255,255,255,0.98) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 8px 24px rgba(255,112,67,0.42) !important;
 }
 </style>
+<script>
+(function() {
+  function setupFab() {
+    var btns = Array.from(document.querySelectorAll('button'));
+    var btn = btns.find(function(b) {
+      return b.textContent && b.textContent.trim() === 'Ask My Brain';
+    });
+    if (!btn) return;
+    // Mark for CSS styling
+    btn.setAttribute('data-fab', 'ask');
+    // Add FA icon if not already there
+    if (!btn.querySelector('i')) {
+      var icon = document.createElement('i');
+      icon.className = 'fas fa-brain';
+      btn.insertBefore(icon, btn.firstChild);
+    }
+    // Position the wrapper div fixed at bottom-right
+    var wrapper = btn.parentElement;
+    while (wrapper && wrapper.getAttribute('data-testid') !== 'stButton') {
+      wrapper = wrapper.parentElement;
+    }
+    if (wrapper) {
+      wrapper.style.position = 'fixed';
+      wrapper.style.bottom = '28px';
+      wrapper.style.right = '28px';
+      wrapper.style.zIndex = '9999';
+      wrapper.style.margin = '0';
+    }
+  }
+  // Run after Streamlit renders and after each rerun
+  setTimeout(setupFab, 200);
+  setTimeout(setupFab, 800);
+  var obs = new MutationObserver(function() {
+    clearTimeout(obs._t);
+    obs._t = setTimeout(setupFab, 150);
+  });
+  obs.observe(document.body, {childList: true, subtree: true});
+})();
+</script>
 """, unsafe_allow_html=True)
 
-# Marker div immediately followed by the FAB button — CSS targets this pair
-st.markdown('<div id="_ask_fab_marker"></div>', unsafe_allow_html=True)
-_ask_fab_clicked = st.button("\U0001f9e0 Ask My Brain", key="_ask_brain_fab")
+_ask_fab_clicked = st.button("Ask My Brain", key="_ask_brain_fab")
 
 
 # ── TOP NAVBAR ───────────────────────────────────────────────────────
@@ -590,8 +623,7 @@ nav_col1, nav_col2, nav_col3 = st.columns([4, 2, 4], gap="small")
 
 with nav_col1:
     st.markdown(
-        '<div class="nav-brand"><i class="fas fa-brain" style="color:#FF7043;margin-right:6px;"></i>Mufakkir'
-        '<span class="nav-tagline">Ctrl+F for your brain.</span></div>',
+        '<div class="nav-brand"><i class="fas fa-brain" style="color:#FF7043;font-size:22px;"></i></div>',
         unsafe_allow_html=True,
     )
 
