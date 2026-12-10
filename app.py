@@ -11,16 +11,31 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ── CUSTOM FAVICON via JS (st.markdown goes into body, not head) ─────
+# ── FAVICON: draw FA brain icon onto canvas → tab icon ───────────────
 st.markdown("""
 <script>
 (function(){
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">\U0001f9e0</text></svg>';
-  var href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  document.querySelectorAll("link[rel*='icon']").forEach(function(el){ el.remove(); });
-  var link = document.createElement('link');
-  link.rel = 'icon'; link.type = 'image/svg+xml'; link.href = href;
-  document.head.appendChild(link);
+  function drawFavicon() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 64; canvas.height = 64;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.fillStyle = '#FF7043';
+    ctx.font = '900 54px "Font Awesome 6 Free"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('', 32, 34);   /* fa-brain unicode */
+    var link = document.createElement('link');
+    link.rel = 'icon'; link.type = 'image/png';
+    link.href = canvas.toDataURL('image/png');
+    document.querySelectorAll("link[rel*='icon']").forEach(function(e){ e.remove(); });
+    document.head.appendChild(link);
+  }
+  /* Wait for Font Awesome webfont to finish loading */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawFavicon);
+  }
+  setTimeout(drawFavicon, 1500);
 })();
 </script>
 """, unsafe_allow_html=True)
