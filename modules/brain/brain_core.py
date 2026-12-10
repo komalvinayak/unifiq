@@ -288,14 +288,14 @@ def show():
         if st.session_state.pop("_voice_success_msg", False):
             st.success("✅ Voice transcribed — review and save")
 
-        t1, t2, t3, _tpad = st.columns([1, 1, 1, 3])
-        if t1.button("💡 Idea", key="tmpl_idea"):
+        t1, t2, t3, _tpad = st.columns([2, 2, 2, 10])
+        if t1.button("💡 Idea", key="tmpl_idea", use_container_width=True):
             st.session_state["dump_thought_input"] = "💡 Idea:\nProblem: \nSolution: \nNext step: \n"
             st.rerun()
-        if t2.button("📚 Learning", key="tmpl_learning"):
+        if t2.button("📚 Learning", key="tmpl_learning", use_container_width=True):
             st.session_state["dump_thought_input"] = "📚 Learning:\nWhat I learned: \nWhy it matters: \nHow I'll use it: \n"
             st.rerun()
-        if t3.button("😤 Vent", key="tmpl_vent"):
+        if t3.button("😤 Vent", key="tmpl_vent", use_container_width=True):
             st.session_state["dump_thought_input"] = "😤 Vent:\nWhat happened: \nHow I feel: \nWhat I'll do: \n"
             st.rerun()
 
