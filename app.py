@@ -359,11 +359,15 @@ p, label, .stMarkdown { color: #374151 !important; }
 .stTabs [aria-selected="true"] {
     background: rgba(255,255,255,0.95) !important;
     color: #FF7043 !important;
-    border-bottom: none !important;
+    border: none !important;
+    border-bottom: 3px solid #FF7043 !important;
     box-shadow: 0 3px 14px rgba(255,112,67,0.22) !important;
 }
-.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab"]:focus { outline: none !important; box-shadow: none !important; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: #FF7043 !important; height: 3px !important; }
 .stTabs [data-baseweb="tab-border"] { display: none !important; }
+/* kill Streamlit's default purple active colour */
+.stTabs button[aria-selected="true"] { color: #FF7043 !important; border-bottom-color: #FF7043 !important; }
 
 /* ── Metrics ── */
 [data-testid="stMetric"] {
