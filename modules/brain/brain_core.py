@@ -20,6 +20,13 @@ CAT_EMOJI = {
     "Work": "💼", "Learning": "📚", "Personal": "🌱",
     "Technical": "💻", "Career": "🎯",
 }
+CAT_ICON = {
+    "Work":      "fa-briefcase",
+    "Learning":  "fa-book-open",
+    "Personal":  "fa-seedling",
+    "Technical": "fa-code",
+    "Career":    "fa-bullseye",
+}
 _CAT_COLOR = {
     "Work": "#4F46E5", "Learning": "#16A34A", "Personal": "#D97706",
     "Technical": "#7C3AED", "Career": "#DC2626",
@@ -264,7 +271,7 @@ def show():
     # Page header
     st.markdown("""
 <div style="margin-bottom:8px;">
-  <h1 style="margin:0;font-size:2rem;font-weight:800;color:#1E1E2E;">🧠 Mufakkir</h1>
+  <h1 style="margin:0;font-size:2rem;font-weight:800;color:#1E1E2E;"><i class="fas fa-brain" style="color:#FF7043;margin-right:8px;"></i>Mufakkir</h1>
   <p style="margin:0;color:#6B7280;font-size:0.95rem;font-style:italic;">Ctrl+F for your brain.</p>
 </div>
 """, unsafe_allow_html=True)
@@ -275,8 +282,7 @@ def show():
     all_notes = st.session_state.brain_notes_cache
 
     tab1, tab2, tab3, tab4 = st.tabs([
-        "💭 Dump Thought", "📋 Browse Notes",
-        "📊 Insights", "📥 Bulk Import",
+        "Dump Thought", "Browse Notes", "Insights", "Bulk Import",
     ])
 
     # ── TAB 1: DUMP THOUGHT ──────────────────────────────────────────
@@ -286,17 +292,17 @@ def show():
 
         # ── TEMPLATES ────────────────────────────────────────────────
         if st.session_state.pop("_voice_success_msg", False):
-            st.success("✅ Voice transcribed — review and save")
+            st.success("Voice transcribed — review and save")
 
         t1, t2, t3, _tpad = st.columns([2, 2, 2, 10])
-        if t1.button("💡 Idea", key="tmpl_idea", use_container_width=True):
-            st.session_state["dump_thought_input"] = "💡 Idea:\nProblem: \nSolution: \nNext step: \n"
+        if t1.button("Idea", key="tmpl_idea", use_container_width=True):
+            st.session_state["dump_thought_input"] = "Idea:\nProblem: \nSolution: \nNext step: \n"
             st.rerun()
-        if t2.button("📚 Learning", key="tmpl_learning", use_container_width=True):
-            st.session_state["dump_thought_input"] = "📚 Learning:\nWhat I learned: \nWhy it matters: \nHow I'll use it: \n"
+        if t2.button("Learning", key="tmpl_learning", use_container_width=True):
+            st.session_state["dump_thought_input"] = "Learning:\nWhat I learned: \nWhy it matters: \nHow I'll use it: \n"
             st.rerun()
-        if t3.button("😤 Vent", key="tmpl_vent", use_container_width=True):
-            st.session_state["dump_thought_input"] = "😤 Vent:\nWhat happened: \nHow I feel: \nWhat I'll do: \n"
+        if t3.button("Vent", key="tmpl_vent", use_container_width=True):
+            st.session_state["dump_thought_input"] = "Vent:\nWhat happened: \nHow I feel: \nWhat I'll do: \n"
             st.rerun()
 
         # ── VOICE + TEXTAREA SIDE BY SIDE ────────────────────────────
@@ -378,17 +384,19 @@ def show():
             if related:
                 st.markdown("""
 <div style="background:#F8F9FA;border:1px solid #E5E7EB;border-radius:10px;padding:12px 14px;margin-top:8px;">
-  <div style="font-size:0.8rem;font-weight:600;color:#4F46E5;margin-bottom:8px;">
-    💡 You thought about this before:
+  <div style="font-size:0.8rem;font-weight:600;color:#FF7043;margin-bottom:8px;">
+    <i class="fas fa-lightbulb"></i> You thought about this before:
   </div>
 """, unsafe_allow_html=True)
                 for rc, rcat, rscore in related:
                     pct = int(rscore * 100)
-                    emoji = CAT_EMOJI.get(rcat, "📝")
+                    _rcat_icon = CAT_ICON.get(rcat, "fa-pen")
+                    _rcat_color = _CAT_COLOR.get(rcat, "#6B7280")
                     st.markdown(
                         f'<div style="margin:6px 0;padding:8px 10px;background:#fff;'
                         f'border:1px solid #E5E7EB;border-radius:8px;font-size:0.82rem;color:#374151;">'
-                        f'<span style="font-size:0.72rem;color:#6B7280;">{emoji} {rcat} · {pct}% match</span><br>'
+                        f'<span style="font-size:0.72rem;color:#6B7280;">'
+                        f'<i class="fas {_rcat_icon}" style="color:{_rcat_color};"></i> {rcat} · {pct}% match</span><br>'
                         f'{rc[:100]}{"…" if len(rc)>100 else ""}</div>',
                         unsafe_allow_html=True
                     )
@@ -400,7 +408,7 @@ def show():
         if not auto_cat:
             manual_cat = st.selectbox("Category", BRAIN_CATEGORIES, key="manual_cat_select")
 
-        if st.button("Analyse & Save 🧠", type="primary", use_container_width=True, key="save_btn"):
+        if st.button("Analyse & Save", type="primary", use_container_width=True, key="save_btn"):
             if not note_input.strip():
                 st.warning("Please write something first.")
             else:
@@ -434,7 +442,7 @@ def show():
                 unsafe_allow_html=True
             )
             col_ok, col_change = st.columns(2)
-            if col_ok.button(f"✅ Yes, save as {cat}", key="confirm_cat_yes", type="primary"):
+            if col_ok.button(f"Save as {cat}", key="confirm_cat_yes", type="primary"):
                 _do_save(st.session_state["pending_note"], cat, conf, all_notes)
                 st.session_state.pop("show_cat_confirm", None)
                 st.session_state.pop("dump_thought_input", None)
@@ -465,7 +473,7 @@ def show():
             cat = st.session_state["pending_cat"]
             st.info(f"Save this note as **{cat}**?")
             col_y, col_n = st.columns(2)
-            if col_y.button("✅ Save", key="final_save_yes", type="primary"):
+            if col_y.button("Save", key="final_save_yes", type="primary"):
                 _do_save(st.session_state["pending_note"], cat, 100, all_notes)
                 st.session_state.pop("show_final_confirm", None)
                 st.rerun()
@@ -513,7 +521,7 @@ def show():
         col_search, col_filter, col_date = st.columns([2, 1, 1])
         with col_search:
             search_query = st.text_input(
-                "Search", placeholder="🔍 Filter by keyword…",
+                "Search", placeholder="Filter by keyword…",
                 label_visibility="collapsed"
             )
         with col_filter:
@@ -548,7 +556,7 @@ def show():
                     cat     = note.get("category", "Personal")
                     note_id = str(note.get("note_id", ""))
                     content = note.get("content", "")
-                    emoji   = CAT_EMOJI.get(cat, "📝")
+                    _cat_fa = f'<i class="fas {CAT_ICON.get(cat, "fa-pen")}" style="color:{_CAT_COLOR.get(cat, "#6B7280")};font-size:0.73rem;"></i>'
                     color   = _CAT_COLOR.get(cat, "#6B7280")
                     bg      = _CAT_BG.get(cat, "#F8F9FA")
                     mood    = note.get("mood", "") or "Neutral"
@@ -569,7 +577,7 @@ def show():
                                 key=f"edit_cat_{note_id}"
                             )
                             s_col, c_col = st.columns(2)
-                            if s_col.button("💾 Save", key=f"save_{note_id}", type="primary"):
+                            if s_col.button("Save", key=f"save_{note_id}", type="primary"):
                                 row_num = _get_note_row_number(note_id, all_notes)
                                 if row_num > 0:
                                     emb_str = note.get("embedding", "")
@@ -605,7 +613,8 @@ def show():
                             pin_border = "border-left:4px solid #F59E0B;" if is_pinned else f"border:1px solid {color}30;"
                             pin_badge  = ('<span style="background:#FEF3C7;color:#B45309;'
                                           'border-radius:12px;padding:2px 7px;font-size:0.7rem;'
-                                          'font-weight:600;margin-left:6px;">📍</span>'
+                                          'font-weight:600;margin-left:6px;">'
+                                          '<i class="fas fa-thumbtack"></i></span>'
                                           if is_pinned else "")
                             st.markdown(
                                 f'<div style="background:{bg};border-radius:16px;padding:20px 18px;'
@@ -618,22 +627,22 @@ def show():
                                 f'align-items:center;flex-wrap:wrap;gap:4px;margin-top:auto;">'
                                 f'<span style="background:{color}22;color:{color};border-radius:12px;'
                                 f'padding:2px 9px;font-size:0.72rem;font-weight:600;">'
-                                f'{emoji} {cat}</span>{pin_badge}'
+                                f'{_cat_fa} {cat}</span>{pin_badge}'
                                 f'<span style="font-size:0.72rem;color:#9CA3AF;">'
                                 f'{mood_em}&nbsp;{date_str}'
                                 f'{"&nbsp;·&nbsp;" + time_str if time_str else ""}'
-                                f'{"&nbsp;·&nbsp;🎯 " + str(conf) + "%" if conf else ""}'
+                                f'{"&nbsp;·&nbsp;<i class=\'fas fa-bullseye\'></i> " + str(conf) + "%" if conf else ""}'
                                 f'</span></div></div>',
                                 unsafe_allow_html=True
                             )
                             act1, act2, act3 = st.columns(3)
-                            if act1.button("✏️ Edit", key=f"open_edit_{note_id}",
+                            if act1.button("Edit", key=f"open_edit_{note_id}",
                                            use_container_width=True):
                                 st.session_state[edit_key] = True
                                 st.rerun()
 
                             # Pin / Unpin
-                            pin_label = "📍 Unpin" if is_pinned else "📌 Pin"
+                            pin_label = "Unpin" if is_pinned else "Pin"
                             if act2.button(pin_label, key=f"pin_{note_id}",
                                            use_container_width=True):
                                 if not is_pinned and all_pinned_count >= 5:
@@ -655,7 +664,7 @@ def show():
                                         st.session_state.pop("brain_notes_cache", None)
                                         st.rerun()
 
-                            if act3.button("🗑️ Delete", key=f"del_{note_id}",
+                            if act3.button("Delete", key=f"del_{note_id}",
                                            use_container_width=True):
                                 st.session_state[f"confirm_del_{note_id}"] = True
                                 st.rerun()
@@ -717,7 +726,7 @@ def show():
             if len(cleaned) > 5:
                 st.caption(f"…and {len(cleaned)-5} more")
 
-            if st.button(f"Import {len(cleaned)} notes 🧠", type="primary", use_container_width=True):
+            if st.button(f"Import {len(cleaned)} notes", type="primary", use_container_width=True):
                 bar = st.progress(0, text="Starting import…")
                 saved = failed = 0
                 for i, line in enumerate(cleaned):
@@ -733,7 +742,7 @@ def show():
                 st.session_state.pop("brain_notes_cache", None)
                 bar.empty()
                 if failed == 0:
-                    st.success(f"✅ Imported all {saved} notes!")
+                    st.success(f"Imported all {saved} notes!")
                 else:
                     st.warning(f"Imported {saved}. {failed} failed.")
                 st.rerun()
@@ -752,7 +761,7 @@ def _do_save(content: str, category: str, confidence: int, all_notes: list):
         st.session_state.pop("brain_notes_cache", None)
         # Clear template + voice state after save
         st.session_state.pop("_last_voice_file", None)
-        st.success(f"✅ Saved to **{category}** at {now_time_str()} {mood_emoji} {mood}")
+        st.success(f"Saved to **{category}** at {now_time_str()} · {mood}")
 
     # Contradiction check (runs after save)
     with st.spinner("Checking for contradictions…"):

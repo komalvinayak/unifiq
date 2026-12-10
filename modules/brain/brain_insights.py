@@ -18,6 +18,13 @@ CAT_EMOJI = {
     "Work": "💼", "Learning": "📚", "Personal": "🌱",
     "Technical": "💻", "Career": "🎯",
 }
+CAT_ICON = {
+    "Work":      "fa-briefcase",
+    "Learning":  "fa-book-open",
+    "Personal":  "fa-seedling",
+    "Technical": "fa-code",
+    "Career":    "fa-bullseye",
+}
 _CAT_COLOR = {
     "Work": "#4F46E5", "Learning": "#16A34A", "Personal": "#D97706",
     "Technical": "#7C3AED", "Career": "#DC2626",
@@ -335,7 +342,7 @@ Total notes analyzed: {len(all_notes)}
             st.markdown(
                 f'<div style="background:#F0F0FF;border:1px solid #C7D2FE;border-radius:10px;'
                 f'padding:14px 16px;font-size:0.9rem;color:#1E1E2E;margin:10px 0;">'
-                f'🤖 {insight}</div>',
+                f'<i class="fas fa-robot" style="color:#8B5CF6;margin-right:6px;"></i>{insight}</div>',
                 unsafe_allow_html=True
             )
 
@@ -468,7 +475,7 @@ def _show_blind_spot(all_notes: list):
 
     insight = st.session_state.get("blind_spot_insight", "")
     if insight:
-        st.info(f"💡 {insight}")
+        st.info(insight)
 
     st.caption(
         f"Based on {len(all_notes)} notes from {date_range} · "
@@ -484,7 +491,7 @@ def _show_blind_spot(all_notes: list):
 
 
 def show_insights(all_notes: list):
-    st.subheader("📊 Pattern Intelligence")
+    st.subheader("Pattern Intelligence")
     st.caption("Understand your thinking patterns — when, what, and how often.")
 
     if not all_notes:
@@ -508,7 +515,7 @@ def show_insights(all_notes: list):
     <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">This Week</div>
   </div>
   <div style="background:linear-gradient(135deg,#D97706,#FBBF24);border-radius:12px;padding:14px 16px;color:white;overflow:hidden;">
-    <div style="font-size:1.3rem;font-weight:800;line-height:1.1;">{CAT_EMOJI.get(top_cat,"")} {top_cat}</div>
+    <div style="font-size:1.1rem;font-weight:800;line-height:1.1;"><i class="fas {CAT_ICON.get(top_cat,'fa-pen')}" style="margin-right:5px;"></i>{top_cat}</div>
     <div style="font-size:0.75rem;opacity:0.9;margin-top:4px;font-weight:600;">Top Category</div>
   </div>
   <div style="background:linear-gradient(135deg,#7C3AED,#A78BFA);border-radius:12px;padding:14px 16px;color:white;">
@@ -524,7 +531,7 @@ def show_insights(all_notes: list):
 
     # ── MOST ACTIVE DAY OF WEEK ───────────────────────────────────────
     with col_left:
-        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">📅 Most Active Thinking Day</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;"><i class="fas fa-calendar-days" style="color:#FF7043;margin-right:6px;"></i>Most Active Thinking Day</div>', unsafe_allow_html=True)
         day_counts = Counter()
         for n in all_notes:
             dow = n.get("day_of_week", "")
@@ -569,7 +576,7 @@ def show_insights(all_notes: list):
 
     # ── MOST ACTIVE TIME OF DAY ───────────────────────────────────────
     with col_right:
-        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">🕐 Most Active Thinking Time (IST)</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;"><i class="fas fa-clock" style="color:#FF7043;margin-right:6px;"></i>Most Active Thinking Time (IST)</div>', unsafe_allow_html=True)
         hour_counts = Counter()
         for n in all_notes:
             h = _parse_time_hour(n.get("time", "") or n.get("created_time", ""))
@@ -578,10 +585,10 @@ def show_insights(all_notes: list):
 
         if hour_counts:
             _time_blocks = [
-                ("🌅 Morning",   sum(hour_counts.get(h, 0) for h in range(6, 12)),  "#F59E0B"),
-                ("☀️ Afternoon", sum(hour_counts.get(h, 0) for h in range(12, 17)), "#F97316"),
-                ("🌆 Evening",   sum(hour_counts.get(h, 0) for h in range(17, 21)), "#8B5CF6"),
-                ("🌙 Night",     sum(hour_counts.get(h, 0) for h in list(range(21, 24)) + list(range(0, 6))), "#1E40AF"),
+                ("Morning",   sum(hour_counts.get(h, 0) for h in range(6, 12)),  "#F59E0B"),
+                ("Afternoon", sum(hour_counts.get(h, 0) for h in range(12, 17)), "#F97316"),
+                ("Evening",   sum(hour_counts.get(h, 0) for h in range(17, 21)), "#8B5CF6"),
+                ("Night",     sum(hour_counts.get(h, 0) for h in list(range(21, 24)) + list(range(0, 6))), "#1E40AF"),
             ]
             _tb_labels = [b[0] for b in _time_blocks]
             _tb_vals   = [b[1] for b in _time_blocks]
@@ -653,13 +660,13 @@ def show_insights(all_notes: list):
 
     # ── CATEGORY DISTRIBUTION (DONUT) ────────────────────────────────
     with col_cat:
-        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;">📂 Category Distribution</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-weight:700;color:#1E1E2E;font-size:0.9rem;margin-bottom:2px;"><i class="fas fa-chart-pie" style="color:#FF7043;margin-right:6px;"></i>Category Distribution</div>', unsafe_allow_html=True)
         if cat_counts:
             _total_cats  = sum(cat_counts.values())
             _cats_active = [c for c in BRAIN_CATEGORIES if cat_counts.get(c, 0) > 0]
             _cat_vals    = [cat_counts.get(c, 0) for c in _cats_active]
             _cat_colors  = [_CAT_COLOR.get(c, "#6B7280") for c in _cats_active]
-            _cat_labels  = [f"{CAT_EMOJI.get(c, '📝')} {c}" for c in _cats_active]
+            _cat_labels  = list(_cats_active)
 
             _catfig = go.Figure(go.Pie(
                 labels=_cat_labels, values=_cat_vals,
@@ -687,7 +694,7 @@ def show_insights(all_notes: list):
     st.divider()
 
     # ── TIMELINE VIEW ─────────────────────────────────────────────────
-    st.markdown("**📅 Timeline View**")
+    st.markdown("**Timeline View**")
     tl_filter = st.selectbox(
         "Show", ["This Week", "This Month", "All Time"],
         key="insights_timeline_filter",
@@ -716,7 +723,7 @@ def show_insights(all_notes: list):
         for d, n in tl_notes[:50]:
             cat   = n.get("category", "Personal")
             color = _CAT_COLOR.get(cat, "#6B7280")
-            emoji = CAT_EMOJI.get(cat, "📝")
+            _tl_icon = CAT_ICON.get(cat, "fa-pen")
             date_label = d.strftime("%d %b %Y, %I:%M %p") if d else n.get("date", "")
             content = n.get("content", "")
             st.markdown(
@@ -727,7 +734,7 @@ def show_insights(all_notes: list):
                 f'<div style="flex:1;">'
                 f'<span style="background:{color}20;color:{color};'
                 f'border-radius:12px;padding:1px 8px;font-size:0.72rem;font-weight:600;">'
-                f'{emoji} {cat}</span>'
+                f'<i class="fas {_tl_icon}"></i> {cat}</span>'
                 f'<div style="margin-top:4px;font-size:0.88rem;color:#1E1E2E;">'
                 f'{content[:160]}{"…" if len(content)>160 else ""}</div>'
                 f'</div></div>',
@@ -739,7 +746,7 @@ def show_insights(all_notes: list):
     st.divider()
 
     # ── WEEKLY AI SUMMARY ─────────────────────────────────────────────
-    st.markdown("**🤖 Weekly AI Summary**")
+    st.markdown("**Weekly AI Summary**")
     if week_notes:
         if st.button("Generate Weekly Summary", type="primary", key="gen_weekly_summary"):
             with st.spinner("Analysing your week…"):

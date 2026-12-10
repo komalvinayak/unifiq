@@ -37,7 +37,7 @@ _HAS_DIALOG = hasattr(st, "dialog")
 _QC_ADD_NEW = "➕ Add new category…"
 
 if _HAS_DIALOG:
-    @st.dialog("✍️ Quick Capture")
+    @st.dialog("Quick Capture")
     def _quick_capture_dialog():
         thought = st.text_area(
             "Drop your thought…", height=120,
@@ -51,7 +51,7 @@ if _HAS_DIALOG:
 
         cat_choice = st.selectbox(
             "Category",
-            options=["🤖 Auto-detect"] + _all_cats + [_QC_ADD_NEW],
+            options=["Auto-detect"] + _all_cats + [_QC_ADD_NEW],
             key="qc_cat_select",
         )
 
@@ -62,7 +62,7 @@ if _HAS_DIALOG:
                 key="qc_new_cat_input",
             ).strip()
 
-        if st.button("Save ⚡", type="primary", use_container_width=True, key="qc_save_btn"):
+        if st.button("Save", type="primary", use_container_width=True, key="qc_save_btn"):
             if not thought.strip():
                 st.warning("Write something first.")
                 return
@@ -79,7 +79,7 @@ if _HAS_DIALOG:
                     _custom_updated.append(final_cat)
                 st.session_state["qc_custom_categories"] = _custom_updated
                 conf = 100
-            elif cat_choice == "🤖 Auto-detect":
+            elif cat_choice == "Auto-detect":
                 with mufakkir_spinner("Detecting category…"):
                     final_cat, conf = categorize_note_with_confidence(thought.strip())
             else:
@@ -91,13 +91,13 @@ if _HAS_DIALOG:
                 save_note(thought.strip(), final_cat, conf, mood)
                 st.session_state.pop("brain_notes_cache", None)
                 st.session_state.chroma_note_count = get_note_count()
-            st.success(f"✅ Saved as **{final_cat}**")
+            st.success(f"Saved as **{final_cat}**")
             st.rerun()
 
 
 # ── ASK MY BRAIN DIALOG ──────────────────────────────────────────────
 if _HAS_DIALOG:
-    @st.dialog("🔍 Ask My Brain", width="large")
+    @st.dialog("Ask My Brain", width="large")
     def _ask_brain_dialog():
         if "brain_chat" not in st.session_state:
             st.session_state.brain_chat = []
@@ -123,14 +123,14 @@ if _HAS_DIALOG:
                 sources = msg.get("sources", [])
                 top_src = [(n, s) for n, s in sources if s >= 0.35]
                 if top_src:
-                    with st.expander(f"📌 {len(top_src)} source(s) from your notes"):
+                    with st.expander(f"{len(top_src)} source(s) from your notes"):
                         for nd, sc in top_src[:3]:
                             st.caption(f"**{nd.get('category','')}** · {nd.get('date','')} — {nd.get('content','')[:120]}…")
 
         if not st.session_state.brain_chat:
             st.markdown(
                 '<div style="text-align:center;padding:20px 0 10px;">'
-                '<div style="font-size:2rem;margin-bottom:8px;">🧠</div>'
+                '<div style="font-size:2rem;margin-bottom:8px;color:#FF7043;"><i class="fas fa-brain"></i></div>'
                 '<div style="color:#6B7280;font-size:0.95rem;">Ask anything about your notes — or just chat!</div>'
                 '</div>',
                 unsafe_allow_html=True,
@@ -141,7 +141,7 @@ if _HAS_DIALOG:
             q = st.text_input("Question", placeholder="What have I been thinking about lately?",
                               label_visibility="collapsed")
             c1, c2 = st.columns([4, 1])
-            submitted = c1.form_submit_button("Ask 🧠", type="primary", use_container_width=True)
+            submitted = c1.form_submit_button("Ask", type="primary", use_container_width=True)
             cleared   = c2.form_submit_button("Clear", use_container_width=True)
 
         if cleared:
@@ -232,7 +232,7 @@ body:has([data-testid="stHorizontalBlock"]) #mufakkir-splash {
       <circle cx="100" cy="100" r="8" fill="#6366F1"/>
     </svg>
   </div>
-  <div style="margin-top:24px;font-size:28px;font-weight:800;color:#1E1E2E;letter-spacing:-0.5px;">🧠 Mufakkir</div>
+  <div style="margin-top:24px;font-size:28px;font-weight:800;color:#1E1E2E;letter-spacing:-0.5px;"><i class="fas fa-brain" style="color:#FF7043;margin-right:8px;"></i>Mufakkir</div>
   <div style="margin-top:8px;font-size:14px;color:#6B7280;font-style:italic;">Ctrl+F for your brain.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -473,7 +473,7 @@ div[data-testid="stSpinner"] > div {
     font-size: 16px; font-weight: 600; color: #FF7043;
 }
 div[data-testid="stSpinner"]::before {
-    content: "⚡🔥"; font-size: 48px;
+    content: "M"; font-size: 36px; font-weight: 900; letter-spacing: -1px; color: #FF7043;
     display: flex; align-items: center; justify-content: center;
     width: 100px; height: 100px; border-radius: 50%;
     background: rgba(255,112,67,0.08);
@@ -488,6 +488,12 @@ div[data-testid="stSpinner"]::before {
 }
 </style>
 """, unsafe_allow_html=True)
+
+# ── FONT AWESOME 6 (icons throughout the app) ────────────────────────
+st.markdown(
+    '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">',
+    unsafe_allow_html=True,
+)
 
 # ── FLOATING ACTION BUTTONS + CHAT-PANEL DIALOG STYLE ────────────────
 st.markdown("""
@@ -594,8 +600,8 @@ a.ask-fab:hover { background: rgba(255,255,255,0.96) !important; }
 </style>
 
 <div class="fab-stack">
-  <a class="ask-fab" href="?ask_open=1" target="_top">🔍 Ask My Brain</a>
-  <a class="qc-fab"  href="?qc_open=1"  target="_top">✍️ Quick Capture</a>
+  <a class="ask-fab" href="?ask_open=1" target="_top"><i class="fas fa-magnifying-glass"></i> Ask My Brain</a>
+  <a class="qc-fab"  href="?qc_open=1"  target="_top"><i class="fas fa-pen-to-square"></i> Quick Capture</a>
 </div>
 """, unsafe_allow_html=True)
 
@@ -613,7 +619,7 @@ nav_col1, nav_col2, nav_col3 = st.columns([4, 2, 4], gap="small")
 
 with nav_col1:
     st.markdown(
-        '<div class="nav-brand">🧠 Mufakkir'
+        '<div class="nav-brand"><i class="fas fa-brain" style="color:#FF7043;margin-right:6px;"></i>Mufakkir'
         '<span class="nav-tagline">Ctrl+F for your brain.</span></div>',
         unsafe_allow_html=True,
     )
@@ -628,7 +634,7 @@ with nav_col2:
         selected_model_idx = st.selectbox(
             "AI Model",
             options=_avail_indices,
-            format_func=lambda i: f"🤖 {_avail_labels[i]}",
+            format_func=lambda i: _avail_labels[i],
             index=_avail_indices.index(_cur_model_idx),
             key="navbar_ai_model_select",
             label_visibility="collapsed",
@@ -640,12 +646,13 @@ with nav_col2:
 
 with nav_col3:
     _ai_err = get_last_error()
-    _err_badge = ' <span style="color:#DC2626;">⚠️</span>' if _ai_err else ""
+    _err_badge = ' <span style="color:#DC2626;"><i class="fas fa-triangle-exclamation"></i></span>' if _ai_err else ""
     _chroma_err = st.session_state.get("chroma_error", "")
     st.markdown(
         f'<div class="nav-right">'
-        f'🧠&nbsp;{_note_count}&nbsp;notes&nbsp;&nbsp;|&nbsp;&nbsp;'
-        f'📅&nbsp;{now_date_str()}&nbsp;&nbsp;🕐&nbsp;{now_time_str()}&nbsp;IST'
+        f'<i class="fas fa-note-sticky"></i>&nbsp;{_note_count}&nbsp;notes&nbsp;&nbsp;|&nbsp;&nbsp;'
+        f'<i class="fas fa-calendar-days"></i>&nbsp;{now_date_str()}&nbsp;&nbsp;'
+        f'<i class="fas fa-clock"></i>&nbsp;{now_time_str()}&nbsp;IST'
         f'{_err_badge}</div>',
         unsafe_allow_html=True,
     )
@@ -654,7 +661,7 @@ st.markdown('<div style="border-bottom:1px solid #E5E7EB;margin-bottom:16px;"></
 
 # Show errors / rebuild button inline (below navbar)
 if _ai_err or _chroma_err or _note_count == 0:
-    with st.expander("⚙️ System status", expanded=False):
+    with st.expander("System status", expanded=False):
         if _chroma_err:
             st.error(f"⚠️ {_chroma_err}")
         if _ai_err:
@@ -763,7 +770,7 @@ if not _HAS_DIALOG and st.session_state.get("show_qc_fallback"):
 
 # Ask My Brain fallback when st.dialog is unavailable
 if not _HAS_DIALOG and st.session_state.get("show_ask_fallback"):
-    st.markdown("### 🔍 Ask My Brain")
+    st.markdown("### Ask My Brain")
     ask_q = st.text_input("Ask anything about your notes…", key="ask_fallback_input")
     col_ab, col_cl = st.columns([3, 1])
     if col_ab.button("Ask", type="primary", key="ask_fallback_btn") and ask_q.strip():
