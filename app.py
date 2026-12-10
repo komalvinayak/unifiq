@@ -2,6 +2,8 @@
 # Mufakkir — "Ctrl+F for your brain."
 # ─────────────────────────────────────────────────────────────────────
 
+import base64 as _b64
+import os as _os
 import streamlit as st
 
 st.set_page_config(
@@ -11,52 +13,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ── FAVICON: embed brain icon PNG directly as base64 data URI ─────────
-_BRAIN_FAVICON_B64 = (
-    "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"
-)
+# ── FAVICON: read brain_icon.png and inject as base64 data URI ────────
+_icon_path = _os.path.join(_os.path.dirname(__file__), "brain_icon.png")
+with open(_icon_path, "rb") as _f:
+    _BRAIN_FAVICON_B64 = _b64.b64encode(_f.read()).decode()
 st.markdown(
     f"<script>(function(){{"
     f"var l=document.createElement('link');l.rel='icon';l.type='image/png';"
