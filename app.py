@@ -297,6 +297,8 @@ section.main { padding-top: 0 !important; margin-top: 0 !important; }
     max-width: 1400px !important;
     margin-top: 16px !important;
     margin-bottom: 24px !important;
+    margin-left: 1.5rem !important;
+    margin-right: 1.5rem !important;
 }
 
 /* ── Navbar: glass bar at top of panel ── */
