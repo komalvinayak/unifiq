@@ -445,12 +445,14 @@ div[data-testid="stSpinner"]::before {
 </style>
 """, unsafe_allow_html=True)
 
-# ── FLOATING ACTION BUTTONS ───────────────────────────────────────────
+# ── FLOATING ACTION BUTTONS + CHAT-PANEL DIALOG STYLE ────────────────
 st.markdown("""
 <style>
+
+/* ── FAB buttons (bottom-right launcher) ── */
 .fab-stack {
     position: fixed;
-    bottom: 30px; right: 30px;
+    bottom: 28px; right: 28px;
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -462,20 +464,85 @@ a.qc-fab, a.ask-fab {
     padding: 11px 20px;
     font-size: 14px; font-weight: 600;
     text-decoration: none !important;
-    box-shadow: 0 4px 15px rgba(79,70,229,0.35);
-    transition: background 0.15s;
+    box-shadow: 0 4px 18px rgba(79,70,229,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
     white-space: nowrap;
     letter-spacing: 0.01em;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
-a.qc-fab { background: #4F46E5; color: #fff !important; }
-a.qc-fab:hover { background: #4338CA !important; }
+a.qc-fab:hover, a.ask-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79,70,229,0.5);
+}
+a.qc-fab  { background: #4F46E5; color: #fff !important; }
+a.qc-fab:hover  { background: #4338CA !important; }
 a.ask-fab { background: #FFFFFF; color: #4F46E5 !important; border: 2px solid #4F46E5; }
 a.ask-fab:hover { background: #EEF2FF !important; }
+
+/* ── Position st.dialog as a bottom-right chat panel ── */
+/* backdrop: dim overlay aligned to bottom-right */
+[data-testid="stModal"] > div {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: flex-end !important;
+    padding-bottom: 100px !important;
+    padding-right: 24px !important;
+    background: rgba(15, 15, 30, 0.35) !important;
+}
+
+/* dialog panel: chat-widget shape */
+[data-testid="stModal"] [role="dialog"] {
+    width: 420px !important;
+    max-width: 93vw !important;
+    min-height: 220px !important;
+    max-height: 78vh !important;
+    border-radius: 20px !important;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.28), 0 0 0 1px rgba(79,70,229,0.12) !important;
+    overflow: hidden !important;
+    animation: chatPanelIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+@keyframes chatPanelIn {
+    from { opacity: 0; transform: translateY(28px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+/* dialog header: indigo gradient bar like chatbot header */
+[data-testid="stModalHeader"] {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 14px 18px !important;
+}
+[data-testid="stModalHeader"] p,
+[data-testid="stModalHeader"] span,
+[data-testid="stModalHeader"] h1,
+[data-testid="stModalHeader"] h2 {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+}
+/* close (×) button in header */
+[data-testid="stModalHeader"] button {
+    color: rgba(255,255,255,0.85) !important;
+    border-radius: 50% !important;
+}
+[data-testid="stModalHeader"] button:hover {
+    background: rgba(255,255,255,0.18) !important;
+    color: #fff !important;
+}
+
+/* dialog body: comfortable padding */
+[data-testid="stModal"] [role="dialog"] > div:last-child {
+    padding: 20px 20px 20px !important;
+    overflow-y: auto !important;
+    max-height: calc(78vh - 60px) !important;
+}
 </style>
+
 <div class="fab-stack">
   <a class="ask-fab" href="?ask_open=1" target="_top">🔍 Ask My Brain</a>
-  <a class="qc-fab" href="?qc_open=1" target="_top">✍️ Quick Capture</a>
+  <a class="qc-fab"  href="?qc_open=1"  target="_top">✍️ Quick Capture</a>
 </div>
 """, unsafe_allow_html=True)
 
