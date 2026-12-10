@@ -35,8 +35,8 @@ def mufakkir_spinner(text="Ctrl+F in progress..."):
 # These are real st.button widgets hidden via CSS. The visible FAB buttons
 # click them via JavaScript — no page reload, just an in-page Streamlit rerun.
 with st.sidebar:
-    _sb_qc   = st.button("​​", key="_fab_qc_sb",   label_visibility="hidden")
-    _sb_ask  = st.button("​‌", key="_fab_ask_sb",  label_visibility="hidden")
+    _sb_qc   = st.button("​​", key="_fab_qc_sb")
+    _sb_ask  = st.button("​‌", key="_fab_ask_sb")
 
 
 # ── QUICK CAPTURE DIALOG ─────────────────────────────────────────────
