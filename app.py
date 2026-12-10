@@ -441,11 +441,18 @@ div[data-testid="stSpinner"]::before {
 </style>
 """, unsafe_allow_html=True)
 
-# ── FONT AWESOME 6 (icons throughout the app) ────────────────────────
-st.markdown(
-    '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">',
-    unsafe_allow_html=True,
-)
+# ── FONTS + FONT AWESOME ─────────────────────────────────────────────
+st.markdown("""
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  html, body, [class*="css"], [data-testid], button, input, textarea, select {
+    font-family: 'Inter', sans-serif !important;
+  }
+</style>
+""", unsafe_allow_html=True)
 
 # ── FLOATING ACTION BUTTONS + CHAT-PANEL DIALOG STYLE ────────────────
 st.markdown("""
