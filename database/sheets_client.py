@@ -54,7 +54,9 @@ def _connect():
         return _get_spreadsheet()
 
 
+@st.cache_data(ttl=300, show_spinner=False)
 def get_all_rows(sheet_name: str) -> list:
+    """Cached for 5 minutes. Call get_all_rows.clear() after any write."""
     try:
         sheet = _connect().worksheet(sheet_name)
         return sheet.get_all_records()
@@ -63,9 +65,15 @@ def get_all_rows(sheet_name: str) -> list:
         return []
 
 
+def _invalidate(sheet_name: str):
+    """Clears the data cache for sheet_name so the next read is fresh."""
+    get_all_rows.clear()
+
+
 def add_row(sheet_name: str, row: list):
     try:
         _connect().worksheet(sheet_name).append_row(row)
+        _invalidate(sheet_name)
         return True
     except Exception as e:
         st.error(f"Could not save to {sheet_name}: {e}")
@@ -77,6 +85,7 @@ def update_row(sheet_name: str, row_number: int, new_values: list):
         sheet = _connect().worksheet(sheet_name)
         for col, value in enumerate(new_values, start=1):
             sheet.update_cell(row_number, col, value)
+        _invalidate(sheet_name)
         return True
     except Exception as e:
         st.error(f"Could not update row in {sheet_name}: {e}")
@@ -86,6 +95,7 @@ def update_row(sheet_name: str, row_number: int, new_values: list):
 def delete_row(sheet_name: str, row_number: int):
     try:
         _connect().worksheet(sheet_name).delete_rows(row_number)
+        _invalidate(sheet_name)
         return True
     except Exception as e:
         st.error(f"Could not delete from {sheet_name}: {e}")
