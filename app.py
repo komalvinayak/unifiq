@@ -684,16 +684,13 @@ _ask_from_url = _qc_params.get("ask_open") == "1"
 
 if _qc_from_url:
     st.session_state["_qc_trigger"] = True
-    del _qc_params["qc_open"]
+    del _qc_params["qc_open"]   # param deletion doesn't trigger a rerun in Streamlit >= 1.37
 
 if _ask_from_url:
     st.session_state["_ask_brain_open"] = True
     del _qc_params["ask_open"]
 
-if _qc_from_url or _ask_from_url:
-    st.rerun()  # clean rerun: params removed from URL, flags set in session state
-
-# Open dialogs from session state flags set by previous rerun
+# Open dialogs immediately in this same run (no extra st.rerun() needed)
 if st.session_state.pop("_qc_trigger", False):
     if _HAS_DIALOG:
         _quick_capture_dialog()

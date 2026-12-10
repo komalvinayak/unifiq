@@ -301,8 +301,8 @@ def show():
         if t2.button("Learning", key="tmpl_learning", use_container_width=True):
             st.session_state["dump_thought_input"] = "Learning:\nWhat I learned: \nWhy it matters: \nHow I'll use it: \n"
             st.rerun()
-        if t3.button("Vent", key="tmpl_vent", use_container_width=True):
-            st.session_state["dump_thought_input"] = "Vent:\nWhat happened: \nHow I feel: \nWhat I'll do: \n"
+        if t3.button("Express", key="tmpl_vent", use_container_width=True):
+            st.session_state["dump_thought_input"] = "Express:\nWhat happened: \nHow I feel: \nWhat I'll do: \n"
             st.rerun()
 
         # ── VOICE + TEXTAREA SIDE BY SIDE ────────────────────────────
