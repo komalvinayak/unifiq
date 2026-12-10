@@ -31,11 +31,6 @@ def mufakkir_spinner(text="Ctrl+F in progress..."):
     return st.spinner(text)
 
 
-# ── HIDDEN SIDEBAR TRIGGER BUTTON ────────────────────────────────────
-# Real st.button in the hidden sidebar. The visible FAB clicks it via JS
-# to open Ask My Brain without a page reload.
-with st.sidebar:
-    _sb_ask = st.button("​", key="_fab_ask_sb")
 
 
 # ── QUICK CAPTURE DIALOG ─────────────────────────────────────────────
@@ -547,21 +542,39 @@ st.markdown("""
     max-height: calc(78vh - 60px) !important;
 }
 
-/* Hide sidebar off-screen (visibility:hidden keeps React handlers alive) */
-section[data-testid="stSidebar"] {
+/* FAB — native st.button positioned fixed via adjacent-sibling CSS */
+div#_ask_fab_marker + div[data-testid="stButton"] {
     position: fixed !important;
-    left: -9999px !important;
-    visibility: hidden !important;
+    bottom: 28px !important;
+    right: 28px !important;
+    z-index: 9999 !important;
+    margin: 0 !important;
+}
+div#_ask_fab_marker + div[data-testid="stButton"] > button {
+    background: rgba(255,255,255,0.88) !important;
+    color: #FF7043 !important;
+    border: 2px solid rgba(255,112,67,0.40) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 50px !important;
+    padding: 11px 20px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 18px rgba(255,112,67,0.28) !important;
+    transition: transform 0.15s, box-shadow 0.15s !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+}
+div#_ask_fab_marker + div[data-testid="stButton"] > button:hover {
+    background: rgba(255,255,255,0.98) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(255,112,67,0.42) !important;
 }
 </style>
-
-<div class="fab-stack">
-  <button class="ask-fab" onclick="
-    var btn = document.querySelector('section[data-testid=stSidebar] button');
-    if(btn) btn.click();
-  "><i class="fas fa-magnifying-glass"></i> Ask My Brain</button>
-</div>
 """, unsafe_allow_html=True)
+
+# Marker div immediately followed by the FAB button — CSS targets this pair
+st.markdown('<div id="_ask_fab_marker"></div>', unsafe_allow_html=True)
+_ask_fab_clicked = st.button("\U0001f9e0 Ask My Brain", key="_ask_brain_fab")
 
 
 # ── TOP NAVBAR ───────────────────────────────────────────────────────
@@ -640,7 +653,7 @@ if st.session_state.pop("_qc_trigger", False):
     else:
         st.session_state["show_qc_fallback"] = True
 
-if _sb_ask or st.session_state.get("_ask_brain_open"):
+if _ask_fab_clicked or st.session_state.get("_ask_brain_open"):
     if _HAS_DIALOG:
         st.session_state["_ask_brain_open"] = False
         _ask_brain_dialog()
