@@ -14,52 +14,49 @@ import pandas as pd
 import streamlit as st
 from config.settings import GOOGLE_SHEETS_CREDENTIALS, SPREADSHEET_NAME
 
+_SCOPE = [
+    "https://spreadsheets.google.com/feeds",
+    "https://www.googleapis.com/auth/drive"
+]
 
-def _connect():
+
+@st.cache_resource(show_spinner=False)
+def _get_spreadsheet():
     """
-    Creates a connection to Google Sheets.
-
-    Two ways to authenticate:
-    1. Local development: reads credentials from JSON file
-    2. Streamlit Cloud: reads credentials from st.secrets
-
-    Returns the spreadsheet object.
+    Opens the Google Sheets spreadsheet once and caches it for the
+    lifetime of the server process. Reused across all reruns — no
+    repeated OAuth handshake means no per-call latency.
     """
-    # Permissions we need from Google
-    scope = [
-        "https://spreadsheets.google.com/feeds",
-        "https://www.googleapis.com/auth/drive"
-    ]
-
-    # Safely check st.secrets — throws locally when no secrets.toml exists
     try:
         has_secrets = "gcp_service_account" in st.secrets
     except Exception:
         has_secrets = False
 
     if has_secrets:
-        # ── Streamlit Cloud: use secrets ─────────────────────────────
         creds_dict = dict(st.secrets["gcp_service_account"])
-        creds = ServiceAccountCredentials.from_json_keyfile_dict(creds_dict, scope)
+        creds = ServiceAccountCredentials.from_json_keyfile_dict(creds_dict, _SCOPE)
     else:
-        # ── Local development: use JSON file ─────────────────────────
         creds = ServiceAccountCredentials.from_json_keyfile_name(
-            GOOGLE_SHEETS_CREDENTIALS, scope
+            GOOGLE_SHEETS_CREDENTIALS, _SCOPE
         )
 
     client = gspread.authorize(creds)
-    spreadsheet = client.open(SPREADSHEET_NAME)
-    return spreadsheet
+    return client.open(SPREADSHEET_NAME)
+
+
+def _connect():
+    """Returns the cached spreadsheet, refreshing on auth error."""
+    try:
+        return _get_spreadsheet()
+    except gspread.exceptions.APIError:
+        # Token expired — bust cache and reconnect once
+        _get_spreadsheet.clear()
+        return _get_spreadsheet()
 
 
 def get_all_rows(sheet_name: str) -> list:
-    """
-    Reads all rows from a sheet.
-    Returns a list of dictionaries — one dict per row.
-    """
     try:
-        spreadsheet = _connect()
-        sheet = spreadsheet.worksheet(sheet_name)
+        sheet = _connect().worksheet(sheet_name)
         return sheet.get_all_records()
     except Exception as e:
         st.error(f"Could not read {sheet_name}: {e}")
@@ -67,13 +64,8 @@ def get_all_rows(sheet_name: str) -> list:
 
 
 def add_row(sheet_name: str, row: list):
-    """
-    Adds one new row at the bottom of a sheet.
-    """
     try:
-        spreadsheet = _connect()
-        sheet = spreadsheet.worksheet(sheet_name)
-        sheet.append_row(row)
+        _connect().worksheet(sheet_name).append_row(row)
         return True
     except Exception as e:
         st.error(f"Could not save to {sheet_name}: {e}")
@@ -81,13 +73,8 @@ def add_row(sheet_name: str, row: list):
 
 
 def update_row(sheet_name: str, row_number: int, new_values: list):
-    """
-    Updates an existing row.
-    row_number starts at 2 (row 1 is the header).
-    """
     try:
-        spreadsheet = _connect()
-        sheet = spreadsheet.worksheet(sheet_name)
+        sheet = _connect().worksheet(sheet_name)
         for col, value in enumerate(new_values, start=1):
             sheet.update_cell(row_number, col, value)
         return True
@@ -97,14 +84,8 @@ def update_row(sheet_name: str, row_number: int, new_values: list):
 
 
 def delete_row(sheet_name: str, row_number: int):
-    """
-    Deletes a row by its row number.
-    row_number starts at 2 (row 1 is the header).
-    """
     try:
-        spreadsheet = _connect()
-        sheet = spreadsheet.worksheet(sheet_name)
-        sheet.delete_rows(row_number)
+        _connect().worksheet(sheet_name).delete_rows(row_number)
         return True
     except Exception as e:
         st.error(f"Could not delete from {sheet_name}: {e}")
