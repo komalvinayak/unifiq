@@ -616,6 +616,9 @@ def show():
                                           'font-weight:600;margin-left:6px;">'
                                           '<i class="fas fa-thumbtack"></i></span>'
                                           if is_pinned else "")
+                            _conf_badge = (f'&nbsp;·&nbsp;<i class="fas fa-bullseye"></i> {conf}%'
+                                           if conf else "")
+                            _time_part  = f"&nbsp;·&nbsp;{time_str}" if time_str else ""
                             st.markdown(
                                 f'<div style="background:{bg};border-radius:16px;padding:20px 18px;'
                                 f'min-height:170px;margin-bottom:6px;{pin_border}'
@@ -629,9 +632,7 @@ def show():
                                 f'padding:2px 9px;font-size:0.72rem;font-weight:600;">'
                                 f'{_cat_fa} {cat}</span>{pin_badge}'
                                 f'<span style="font-size:0.72rem;color:#9CA3AF;">'
-                                f'{mood_em}&nbsp;{date_str}'
-                                f'{"&nbsp;·&nbsp;" + time_str if time_str else ""}'
-                                f'{"&nbsp;·&nbsp;<i class=\'fas fa-bullseye\'></i> " + str(conf) + "%" if conf else ""}'
+                                f'{mood_em}&nbsp;{date_str}{_time_part}{_conf_badge}'
                                 f'</span></div></div>',
                                 unsafe_allow_html=True
                             )
